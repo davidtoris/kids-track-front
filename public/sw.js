@@ -61,9 +61,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js assets & icons: Stale-while-revalidate
+  // Static Vite bundles & icons: Stale-while-revalidate
   if (
-    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
     /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(url.pathname)
   ) {

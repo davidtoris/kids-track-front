@@ -1,0 +1,23 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!assets/|icons/|sw\\.js|manifest\\.webmanifest|cosmic-universe-bg\\.jpg).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    }
+  ]
+}

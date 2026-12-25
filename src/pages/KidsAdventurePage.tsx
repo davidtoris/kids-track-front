@@ -1,8 +1,6 @@
-'use client';
-
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { ChildHero, HeroArchetype, HeroAvatarConfig, EquipmentSlot } from '../types';
+import { useNavigate } from 'react-router-dom';
+import { ChildHero } from '../types';
 import { useAppContext } from '../context/AppContext';
 import { Navbar } from '../components/Navbar';
 import { WorldPathMap } from '../components/WorldPathMap';
@@ -13,11 +11,11 @@ import { RewardsStoreModal } from '../components/RewardsStoreModal';
 import { BadgesModal } from '../components/BadgesModal';
 import { PinModal } from '../components/PinModal';
 import { AvatarCustomizerModal } from '../components/AvatarCustomizerModal';
-import { UserPlus, Sparkles, Shield, Trophy } from 'lucide-react';
+import { UserPlus, Sparkles, Shield } from 'lucide-react';
 import { sounds } from '../utils/sound';
 
 export default function KidsAdventurePage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const {
     state,
     activeHero,
@@ -47,7 +45,7 @@ export default function KidsAdventurePage() {
 
   if (!state) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+      <div className="min-h-dvh flex items-center justify-center bg-slate-950 text-white">
         <div className="flex flex-col items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500 animate-spin flex items-center justify-center text-amber-400 font-black">
             HQ
@@ -66,7 +64,7 @@ export default function KidsAdventurePage() {
     setIsPinModalOpen(false);
     sessionStorage.setItem('heroquest_parent_auth', 'true');
     sounds.playQuestComplete();
-    router.push('/padres');
+    navigate('/padres');
   };
 
   const handleOpenCreateHero = () => {

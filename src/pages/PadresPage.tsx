@@ -1,37 +1,33 @@
-'use client';
-
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAppContext } from '../../context/AppContext';
-import { PinModal } from '../../components/PinModal';
-import { ParentWeeklyMatrix } from '../../components/ParentWeeklyMatrix';
-import { ParentOneTapLogger } from '../../components/ParentOneTapLogger';
-import { ParentApprovalQueue } from '../../components/ParentApprovalQueue';
-import { ParentHabitManager } from '../../components/ParentHabitManager';
-import { ParentRewardsManager } from '../../components/ParentRewardsManager';
-import { ParentTimeline } from '../../components/ParentTimeline';
-import { ParentBossManager } from '../../components/ParentBossManager';
-import { 
-  ArrowLeft, 
-  Lock, 
-  ShieldCheck, 
-  FileSpreadsheet, 
-  Zap, 
-  Clock, 
-  Settings, 
-  Gift, 
-  RotateCcw, 
-  History, 
-  Trash2, 
-  AlertTriangle,
-  Swords
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../context/AppContext';
+import { PinModal } from '../components/PinModal';
+import { ParentWeeklyMatrix } from '../components/ParentWeeklyMatrix';
+import { ParentOneTapLogger } from '../components/ParentOneTapLogger';
+import { ParentApprovalQueue } from '../components/ParentApprovalQueue';
+import { ParentHabitManager } from '../components/ParentHabitManager';
+import { ParentRewardsManager } from '../components/ParentRewardsManager';
+import { ParentTimeline } from '../components/ParentTimeline';
+import { ParentBossManager } from '../components/ParentBossManager';
+import {
+  ArrowLeft,
+  Lock,
+  ShieldCheck,
+  FileSpreadsheet,
+  Zap,
+  Clock,
+  Settings,
+  Gift,
+  RotateCcw,
+  History,
+  Trash2,
+  Swords,
 } from 'lucide-react';
 
 export default function PadresPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const {
     state,
-    isBackendConnected,
     handleApproveHabitLog,
     handleRejectHabitLog,
     handleParentLogHabit,
@@ -50,18 +46,13 @@ export default function PadresPage() {
     handleAttackBoss,
   } = useAppContext();
 
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [isPinModalOpen, setIsPinModalOpen] = useState<boolean>(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
+    () => typeof window !== 'undefined' && sessionStorage.getItem('heroquest_parent_auth') === 'true'
+  );
+  const [isPinModalOpen, setIsPinModalOpen] = useState<boolean>(
+    () => typeof window !== 'undefined' && sessionStorage.getItem('heroquest_parent_auth') !== 'true'
+  );
   const [parentSubTab, setParentSubTab] = useState<'matrix' | 'logger' | 'approval' | 'habits' | 'rewards' | 'timeline' | 'boss'>('matrix');
-
-  useEffect(() => {
-    const auth = sessionStorage.getItem('heroquest_parent_auth');
-    if (auth === 'true') {
-      setIsAuthenticated(true);
-    } else {
-      setIsPinModalOpen(true);
-    }
-  }, []);
 
   const handlePinSuccess = () => {
     setIsAuthenticated(true);
@@ -72,12 +63,12 @@ export default function PadresPage() {
   const handleExitParentMode = () => {
     sessionStorage.removeItem('heroquest_parent_auth');
     setIsAuthenticated(false);
-    router.push('/');
+    navigate('/');
   };
 
   if (!state) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+      <div className="min-h-dvh flex items-center justify-center bg-slate-950 text-white">
         <div className="flex flex-col items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500 animate-spin flex items-center justify-center text-amber-400 font-black">
             HQ
@@ -90,10 +81,10 @@ export default function PadresPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+      <div className="min-h-dvh bg-slate-950 flex items-center justify-center p-4">
         <PinModal
           isOpen={isPinModalOpen}
-          onClose={() => router.push('/')}
+          onClose={() => navigate('/')}
           correctPin={state.parentPin || '1234'}
           onSuccess={handlePinSuccess}
         />
@@ -127,7 +118,7 @@ export default function PadresPage() {
           {/* Back & Brand */}
           <div className="flex items-center gap-3">
             <button
-              onClick={() => router.push('/')}
+              onClick={() => navigate('/')}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition-all cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />

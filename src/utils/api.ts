@@ -1,6 +1,6 @@
 import { AppState, ChildHero, HabitRule, RewardItem, HeroArchetype, HeroAvatarConfig } from '../types';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3006';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3006';
 
 // Helper to make API requests with timeout
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
