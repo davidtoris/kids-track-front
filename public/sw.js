@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroquest-kids-v21';
+const CACHE_NAME = 'heroquest-kids-v22';
 const STATIC_ASSETS = [
   '/',
   '/padres',
@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   '/art/world-map-bg.jpg',
   '/art/world-map-2-bg.jpg',
   '/art/boss-golem.jpg',
+  '/art/heroquest-logo.png',
   '/art/wood-header-tex.jpg',
   '/art/parchment-bg.jpg',
 ];

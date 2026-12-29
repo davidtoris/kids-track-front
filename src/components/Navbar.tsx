@@ -59,55 +59,41 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* ROW 1: Darker Carved Oak Upper Strip */}
       <div className="pwa-header-safe pb-2 px-3 sm:px-6 bg-[#3D200E]/25">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
-          {/* Crested Shield Brand */}
+          {/* Golden Shield Brand (HeroQuest) */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="relative w-9 h-10 flex items-center justify-center shrink-0">
-              <svg viewBox="0 0 40 44" className="w-full h-full drop-shadow-[0_2px_2px_rgba(30,14,4,0.55)]">
-                <path
-                  d="M20 2 L37 8 V21 C37 32 29 39 20 42 C11 39 3 32 3 21 V8 Z"
-                  fill="url(#hqShieldGrad)"
-                  stroke="#E5B96F"
-                  strokeWidth="2.4"
-                />
-                <defs>
-                  <linearGradient id="hqShieldGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#9A6030" />
-                    <stop offset="100%" stopColor="#633818" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[13px] font-black text-[#FFF7E0] tracking-tight pt-0.5">
-                HQ
-              </span>
-            </div>
+            <img
+              src="/art/heroquest-logo.png"
+              alt="HeroQuest"
+              className="w-10 h-11 object-contain shrink-0 drop-shadow-[0_2px_4px_rgba(24,11,3,0.65)]"
+            />
 
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-black text-[15px] sm:text-lg tracking-tight text-[#FFFBF2] drop-shadow-[0_1px_1px_rgba(40,18,6,0.7)]">
-                  HeroQuest <span className="text-[#F8DDA4]">Kids</span>
+                <span className="font-serif font-black text-[18px] sm:text-[21px] tracking-tight leading-none bg-gradient-to-b from-[#FFF9E6] via-[#FAD98B] to-[#D99B43] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(32,14,4,0.85)]">
+                  HeroQuest
                 </span>
-                <span className="text-[9px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full bg-[#6A4C82]/85 text-[#F6ECFF] border border-[#9E7EC0]/50">
-                  RPG Hábitos
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#69496B] to-[#4A304E] text-[#FBF2FF] border border-[#D4A662]/80 shadow-[inset_0_1px_0_rgba(255,235,195,0.28)]">
+                  Modo Familia
                 </span>
                 {isBackendConnected ? (
                   <span
-                    title="Conectado a PostgreSQL (Neon DB)"
-                    className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-[#3A6838]/90 text-[#E5F7E3] border border-[#72B06B]/60 flex items-center gap-1"
+                    title="Conectado a la base de datos familiar"
+                    className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#3A683B] to-[#264827] text-[#E9FBE7] border border-[#6EA869]/75 flex items-center gap-1.5 shadow-[inset_0_1px_0_rgba(200,255,200,0.2)]"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9AE68F]" />
-                    Neon DB
+                    <span className="w-2 h-2 rounded-full bg-[#6BFF7A] shadow-[0_0_6px_#6BFF7A]" />
+                    En línea
                   </span>
                 ) : (
                   <span
-                    title="Modo local (sin conexión al backend)"
-                    className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-[#7A4B1A] text-[#FDE68A] border border-[#D99B43]/60 flex items-center gap-1"
+                    title="Modo local (sin conexión al servidor)"
+                    className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#6E441A] text-[#FDE68A] border border-[#D99B43]/60 flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#F5B942]" />
                     Local
                   </span>
                 )}
               </div>
-              <p className="text-[10.5px] text-[#E9D4B4]/90 hidden sm:block leading-tight">
+              <p className="text-[10.5px] text-[#E6D1B0]/95 hidden sm:block leading-tight mt-0.5">
                 Aventuras, Responsabilidad y Recompensas Reales
               </p>
             </div>

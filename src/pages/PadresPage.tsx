@@ -12,7 +12,6 @@ import { ParentBossManager } from '../components/ParentBossManager';
 import {
   ArrowLeft,
   Lock,
-  ShieldCheck,
   FileSpreadsheet,
   Zap,
   Clock,
@@ -129,17 +128,21 @@ export default function PadresPage() {
             </button>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#6D4C9E] border-2 border-[#3A245B] flex items-center justify-center text-[#FDE68A] shadow-md">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
+              <img
+                src="/art/heroquest-logo.png"
+                alt="HeroQuest"
+                className="w-9 h-10 object-contain shrink-0 drop-shadow-[0_2px_4px_rgba(24,11,3,0.65)]"
+              />
               <div>
-                <h1 className="text-base sm:text-lg font-black text-[#FFFBF2] tracking-tight flex items-center gap-2">
-                  <span>HeroQuest • Modo Padres</span>
-                  <span className="text-[9px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full bg-[#5C341A] text-[#FDE68A] border border-[#9A643A] hidden sm:inline-block">
-                    Control Familiar
+                <h1 className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2 flex-wrap">
+                  <span className="font-serif bg-gradient-to-b from-[#FFF9E6] via-[#FAD98B] to-[#D99B43] bg-clip-text text-transparent">
+                    HeroQuest
+                  </span>
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#69496B] to-[#4A304E] text-[#FBF2FF] border border-[#D4A662]/80">
+                    Modo Padres
                   </span>
                 </h1>
-                <p className="text-[11px] text-[#E9D5B5]">
+                <p className="text-[11px] text-[#E6D1B0]">
                   Control de misiones, recompensas y auditoría semanal
                 </p>
               </div>
