@@ -19,6 +19,7 @@ import {
   getStreakMultiplier, 
   calculateEffectiveCoins 
 } from '../utils/storage';
+import { getEquipmentById } from '../data/equipmentData';
 import { 
   fetchAppState, 
   apiUpdateHero, 
@@ -258,8 +259,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       equipment: {},
     };
 
+    const item = getEquipmentById(itemId);
     const nextEquipment = { ...(safeAvatar.equipment || {}), [slot]: itemId };
-    const updatedAvatar: HeroAvatarConfig = { ...safeAvatar, equipment: nextEquipment };
+    const updatedAvatar: HeroAvatarConfig = {
+      ...safeAvatar,
+      ...(item?.legacyAccessoryId ? { accessory: item.legacyAccessoryId } : {}),
+      equipment: nextEquipment,
+    };
     const updatedHeroes = state.heroes.map((h) =>
       h.id === activeHero.id ? { ...h, avatar: updatedAvatar } : h
     );

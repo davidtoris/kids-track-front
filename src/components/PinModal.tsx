@@ -1,7 +1,5 @@
-'use client';
-
 import React, { useState } from 'react';
-import { Lock, X, KeyRound, ShieldCheck } from 'lucide-react';
+import { Lock, X } from 'lucide-react';
 
 interface PinModalProps {
   isOpen: boolean;
@@ -46,20 +44,31 @@ export const PinModal: React.FC<PinModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="w-full max-w-sm glass-panel rounded-3xl p-6 border border-indigo-500/40 shadow-2xl space-y-5 text-center">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C180B]/70 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-sm parchment-panel-strong rounded-3xl p-6 space-y-5 text-center text-[#3E2723]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex justify-between items-center">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 mx-auto">
+          <div className="w-10 h-10 rounded-xl bg-[#6D4C9E] border-2 border-[#3A245B] flex items-center justify-center text-[#FFFBF2] mx-auto">
             <Lock className="w-5 h-5" />
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-white">
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg bg-[#EFE4CE] hover:bg-[#E2D1B3] text-[#5C341A] cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div>
-          <h3 className="text-lg font-black text-white">Zona de Control Parental</h3>
-          <p className="text-xs text-slate-400 mt-1">Ingresa el PIN de 4 dígitos para acceder al modo padres.</p>
+          <h3 className="text-lg font-black text-[#3E2723]">Zona de Control Parental</h3>
+          <p className="text-xs text-[#6D4C41] mt-1">
+            Ingresa el PIN de 4 dígitos para acceder al modo padres.
+          </p>
         </div>
 
         {/* PIN Dots */}
@@ -71,10 +80,10 @@ export const PinModal: React.FC<PinModalProps> = ({
                 key={idx}
                 className={`w-4 h-4 rounded-full border-2 transition-all ${
                   error
-                    ? 'border-rose-500 bg-rose-500/40 animate-shake'
+                    ? 'border-[#C0563B] bg-[#C0563B]'
                     : hasVal
-                    ? 'border-indigo-400 bg-indigo-400 shadow-md shadow-indigo-400/50 scale-110'
-                    : 'border-slate-700 bg-slate-900'
+                    ? 'border-[#5C341A] bg-[#D97706] scale-110'
+                    : 'border-[#C8A97E] bg-[#EFE4CE]'
                 }`}
               />
             );
@@ -82,7 +91,7 @@ export const PinModal: React.FC<PinModalProps> = ({
         </div>
 
         {error && (
-          <p className="text-xs text-rose-400 font-bold animate-pulse">
+          <p className="text-xs text-[#B91C1C] font-black">
             PIN incorrecto. Intenta de nuevo.
           </p>
         )}
@@ -93,20 +102,20 @@ export const PinModal: React.FC<PinModalProps> = ({
             <button
               key={num}
               onClick={() => handleDigit(num)}
-              className="h-12 rounded-2xl bg-slate-800/80 hover:bg-slate-700 text-white font-extrabold text-lg border border-slate-700/60 transition-all active:scale-95 cursor-pointer"
+              className="h-12 rounded-xl bg-[#F7EEDB] hover:bg-[#EFE2C6] text-[#3E2723] font-black text-lg border-2 border-[#C8A97E] shadow-[0_2px_0_#C8A97E] active:translate-y-0.5 cursor-pointer"
             >
               {num}
             </button>
           ))}
           <button
             onClick={handleClear}
-            className="h-12 rounded-2xl bg-slate-900/60 hover:bg-slate-800 text-slate-400 text-xs font-bold border border-slate-800 transition-all cursor-pointer"
+            className="h-12 rounded-xl bg-[#EFE4CE] hover:bg-[#E2D1B3] text-[#6D4C41] text-xs font-extrabold border-2 border-[#C8A97E] cursor-pointer"
           >
             Borrar
           </button>
           <button
             onClick={() => handleDigit('0')}
-            className="h-12 rounded-2xl bg-slate-800/80 hover:bg-slate-700 text-white font-extrabold text-lg border border-slate-700/60 transition-all active:scale-95 cursor-pointer"
+            className="h-12 rounded-xl bg-[#F7EEDB] hover:bg-[#EFE2C6] text-[#3E2723] font-black text-lg border-2 border-[#C8A97E] shadow-[0_2px_0_#C8A97E] active:translate-y-0.5 cursor-pointer"
           >
             0
           </button>
@@ -115,15 +124,15 @@ export const PinModal: React.FC<PinModalProps> = ({
               onSuccess();
               setPin('');
             }}
-            className="h-12 rounded-2xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 text-xs font-black border border-indigo-500/30 transition-all cursor-pointer"
+            className="h-12 rounded-xl btn-rpg-plum text-xs font-black cursor-pointer"
             title="Acceso directo de demostración"
           >
-            Demo Pass
+            Demo
           </button>
         </div>
 
-        <p className="text-[11px] text-slate-500">
-          PIN por defecto: <strong className="text-slate-400">1234</strong>
+        <p className="text-[11px] text-[#8D6E63]">
+          PIN por defecto: <strong className="text-[#5C341A]">1234</strong>
         </p>
       </div>
     </div>

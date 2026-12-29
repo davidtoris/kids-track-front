@@ -1,611 +1,736 @@
-'use client';
-
 import React from 'react';
 import { HeroAvatarConfig } from '../types';
 
 interface AvatarIllustrationProps {
   avatar: HeroAvatarConfig;
-  hearts?: number; // 0 to 3, affects aura/expression if desired
+  hearts?: number;
   className?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
-const COLOR_MAP: Record<string, { primary: string; secondary: string; glow: string; dark: string; light: string }> = {
-  amber: { primary: '#f59e0b', secondary: '#fbbf24', glow: '#fde047', dark: '#78350f', light: '#fef3c7' },
-  emerald: { primary: '#10b981', secondary: '#34d399', glow: '#6ee7b7', dark: '#064e3b', light: '#d1fae5' },
-  purple: { primary: '#8b5cf6', secondary: '#a78bfa', glow: '#c4b5fd', dark: '#4c1d95', light: '#ede9fe' },
-  sky: { primary: '#0ea5e9', secondary: '#38bdf8', glow: '#7dd3fc', dark: '#0369a1', light: '#e0f2fe' },
-  rose: { primary: '#f43f5e', secondary: '#fb7185', glow: '#fda4af', dark: '#881337', light: '#ffe4e6' },
-  indigo: { primary: '#6366f1', secondary: '#818cf8', glow: '#a5b4fc', dark: '#312e81', light: '#e0e7ff' },
+const COLOR_MAP: Record<
+  string,
+  { primary: string; secondary: string; glow: string; dark: string; light: string; belly: string }
+> = {
+  rose: {
+    primary: '#E04843',
+    secondary: '#F2746B',
+    glow: '#FBE0B8',
+    dark: '#7A201B',
+    light: '#FDE7E2',
+    belly: '#F9D69B',
+  },
+  emerald: {
+    primary: '#3B8A44',
+    secondary: '#62B066',
+    glow: '#D2ECD0',
+    dark: '#1F5426',
+    light: '#E8F6E8',
+    belly: '#E5ECC5',
+  },
+  sky: {
+    primary: '#3474A8',
+    secondary: '#5C9BCE',
+    glow: '#D4E9F9',
+    dark: '#1C4669',
+    light: '#E6F2FA',
+    belly: '#E7F0D8',
+  },
+  purple: {
+    primary: '#7855A8',
+    secondary: '#9B7BC8',
+    glow: '#E7DAF7',
+    dark: '#462C6E',
+    light: '#F2ECFA',
+    belly: '#F2DFC6',
+  },
+  amber: {
+    primary: '#DF8A24',
+    secondary: '#F5B041',
+    glow: '#FDE9B2',
+    dark: '#854A0E',
+    light: '#FEF4D6',
+    belly: '#FCE8B8',
+  },
+  indigo: {
+    primary: '#9A6334',
+    secondary: '#BE8450',
+    glow: '#EEDAC0',
+    dark: '#523015',
+    light: '#F7EEDB',
+    belly: '#F3DFBA',
+  },
 };
 
 export const AvatarIllustration: React.FC<AvatarIllustrationProps> = ({
   avatar,
-  hearts = 3,
   className = '',
   size = 'lg',
 }) => {
-  const { archetype = 'knight', colorScheme = 'amber', accessory, expression = 'happy', equipment } = avatar || {};
-  const colors = COLOR_MAP[colorScheme] || COLOR_MAP.amber;
+  const {
+    archetype = 'monster',
+    colorScheme = 'rose',
+    accessory = 'backpack',
+    expression = 'happy',
+    hairStyle = 'small',
+    eyeStyle = 'big',
+    freckles = false,
+    blush = true,
+    fangs = true,
+    pet = 'none',
+    equipment,
+  } = avatar || {};
+
+  const colors = COLOR_MAP[colorScheme] || COLOR_MAP.rose;
+  const ink = '#3E2415';
 
   const sizeClasses = {
+    xs: 'w-11 h-11',
     sm: 'w-16 h-16',
     md: 'w-24 h-24',
     lg: 'w-36 h-36',
     xl: 'w-48 h-48',
-    '2xl': 'w-64 h-64 sm:w-80 sm:h-80',
+    '2xl': 'w-56 h-56 sm:w-64 sm:h-64',
   }[size];
 
-  // ========================================================
-  // 1. RENDER WINGS / CAPE / TAIL (BEHIND CHARACTER)
-  // ========================================================
-  const renderBackLayer = () => {
-    return (
-      <g>
-        {/* Dragon Tail (Archetype: monster) */}
-        {archetype === 'monster' && (
-          <g>
-            <path
-              d="M 64 126 Q 24 134 22 108 Q 20 92 34 96 Q 42 98 38 112 Q 40 122 62 130 Z"
-              fill={colors.secondary}
-              stroke={colors.dark}
-              strokeWidth="1.5"
-            />
-            {/* Dragon Tail Spikes / Flame Tip */}
-            <polygon points="22,102 12,94 20,110" fill="#f59e0b" />
-            <polygon points="30,116 22,112 28,122" fill="#f59e0b" />
-          </g>
-        )}
+  // 1. BACK LAYER (Tail, Backpack, Wings, Cape)
+  const renderBackLayer = () => (
+    <g>
+      {/* Travel Backpack peeking behind shoulders */}
+      {accessory === 'backpack' && (
+        <g>
+          <rect x="40" y="76" width="22" height="38" rx="8" fill="#8C5A2B" stroke={ink} strokeWidth="2.4" />
+          <rect x="44" y="82" width="14" height="11" rx="3" fill="#B37A45" stroke={ink} strokeWidth="1.6" />
+          <circle cx="51" cy="91" r="2.2" fill="#F5C451" stroke={ink} strokeWidth="1" />
+          <rect x="98" y="76" width="20" height="36" rx="8" fill="#8C5A2B" stroke={ink} strokeWidth="2.4" />
+        </g>
+      )}
 
-        {/* Equipped Cyber Wings */}
-        {equipment?.wings === 'wings-cyber' ? (
-          <g className="animate-pulse">
-            <path d="M 50 75 Q 10 30 18 10 Q 32 30 52 58 Z" fill="#00f0ff" opacity="0.9" />
-            <path d="M 46 80 Q 2 50 10 32 Q 28 50 48 68 Z" fill="#bd00ff" opacity="0.85" />
-            <path d="M 44 88 Q 8 72 16 60 Q 30 72 45 80 Z" fill="#00f0ff" opacity="0.75" />
-            <path d="M 110 75 Q 150 30 142 10 Q 128 30 108 58 Z" fill="#00f0ff" opacity="0.9" />
-            <path d="M 114 80 Q 158 50 150 32 Q 132 50 112 68 Z" fill="#bd00ff" opacity="0.85" />
-            <path d="M 116 88 Q 152 72 144 60 Q 130 72 115 80 Z" fill="#00f0ff" opacity="0.75" />
-            <circle cx="80" cy="78" r="14" fill="#00f0ff" opacity="0.4" className="animate-ping" />
-          </g>
-        ) : equipment?.wings === 'wings-celestial' ? (
-          <g className="animate-pulse">
-            <path d="M 52 75 Q 5 20 22 5 Q 38 25 54 58 Z" fill="#fde047" opacity="0.9" stroke="#f59e0b" strokeWidth="1.5" />
-            <path d="M 48 82 Q 0 45 15 28 Q 32 48 50 70 Z" fill="#fbbf24" opacity="0.85" />
-            <path d="M 108 75 Q 155 20 138 5 Q 122 25 106 58 Z" fill="#fde047" opacity="0.9" stroke="#f59e0b" strokeWidth="1.5" />
-            <path d="M 112 82 Q 160 45 145 28 Q 128 48 110 70 Z" fill="#fbbf24" opacity="0.85" />
-          </g>
-        ) : equipment?.wings === 'wings-cape' || accessory === 'cape' ? (
-          /* Classic Superhero / Knight Cape */
+      {/* Dragon Tail (Right/Back curling gracefully like mockup!) */}
+      {archetype === 'monster' && (
+        <g>
           <path
-            d="M 44 72 Q 16 142 32 154 Q 80 146 128 154 Q 144 142 116 72 Z"
-            fill="#e11d48"
-            stroke="#9f1239"
-            strokeWidth="2"
+            d="M 96 122 Q 134 128 136 102 Q 137 90 126 95 Q 120 100 122 110 Q 119 118 96 126 Z"
+            fill={colors.primary}
+            stroke={ink}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
           />
-        ) : archetype === 'monster' ? (
-          /* Default Cute Dragon Wings */
-          <g opacity="0.95">
-            <path d="M 52 76 Q 16 46 26 32 Q 38 48 48 58 Q 32 64 50 78 Z" fill={colors.secondary} stroke={colors.dark} strokeWidth="1.5" />
-            <path d="M 108 76 Q 144 46 134 32 Q 122 48 112 58 Q 128 64 110 78 Z" fill={colors.secondary} stroke={colors.dark} strokeWidth="1.5" />
-          </g>
-        ) : null}
-      </g>
-    );
-  };
+          <polygon points="135,99 144,90 137,108" fill={colors.secondary} stroke={ink} strokeWidth="1.6" />
+        </g>
+      )}
 
-  // ========================================================
-  // 2. RENDER LEGS & FEET
-  // ========================================================
+      {/* Wings / Cape */}
+      {equipment?.wings === 'wings-cyber' ? (
+        <g>
+          <path d="M 52 78 Q 12 36 22 16 Q 38 36 54 62 Z" fill="#E6EEF5" stroke={ink} strokeWidth="2.2" />
+          <path d="M 108 78 Q 148 36 138 16 Q 122 36 106 62 Z" fill="#E6EEF5" stroke={ink} strokeWidth="2.2" />
+        </g>
+      ) : equipment?.wings === 'wings-celestial' ? (
+        <g>
+          <path d="M 52 76 Q 8 24 24 10 Q 38 30 54 60 Z" fill="#FDE047" stroke={ink} strokeWidth="2.2" />
+          <path d="M 108 76 Q 152 24 136 10 Q 122 30 106 60 Z" fill="#FDE047" stroke={ink} strokeWidth="2.2" />
+        </g>
+      ) : equipment?.wings === 'wings-cape' || accessory === 'cape' ? (
+        <path
+          d="M 46 74 Q 18 138 34 148 Q 80 140 126 148 Q 142 138 114 74 Z"
+          fill="#8E6C4F"
+          stroke={ink}
+          strokeWidth="2.5"
+        />
+      ) : archetype === 'monster' ? (
+        /* Cute Storybook Dragon Wings matching mockup */
+        <g>
+          <path
+            d="M 54 84 Q 24 62 30 50 Q 42 58 54 70 Z"
+            fill={colors.secondary}
+            stroke={ink}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 106 84 Q 138 60 130 48 Q 118 58 106 70 Z"
+            fill={colors.secondary}
+            stroke={ink}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M 108 82 Q 124 72 132 66" stroke={ink} strokeWidth="1.6" fill="none" />
+        </g>
+      ) : archetype === 'explorer' ? (
+        <g>
+          <rect x="102" y="54" width="12" height="36" rx="4" transform="rotate(18 108 72)" fill="#7A4B2A" stroke={ink} strokeWidth="2" />
+          <polygon points="113,44 118,52 109,52" fill="#D04337" stroke={ink} strokeWidth="1" />
+        </g>
+      ) : null}
+    </g>
+  );
+
+  // 2. LEGS & FEET
   const renderLegs = () => {
     if (archetype === 'monster') {
       return (
         <g>
-          {/* Dragon Paws */}
-          <rect x="62" y="132" width="14" height="20" rx="5" fill={colors.secondary} stroke={colors.dark} strokeWidth="1.5" />
-          <rect x="84" y="132" width="14" height="20" rx="5" fill={colors.secondary} stroke={colors.dark} strokeWidth="1.5" />
-          {/* Little Claws */}
-          <polygon points="62,152 65,148 68,152" fill="#fef08a" />
-          <polygon points="68,152 71,148 74,152" fill="#fef08a" />
-          <polygon points="84,152 87,148 90,152" fill="#fef08a" />
-          <polygon points="90,152 93,148 96,152" fill="#fef08a" />
+          <rect x="59" y="128" width="16" height="22" rx="7" fill={colors.primary} stroke={ink} strokeWidth="2.5" />
+          <rect x="85" y="128" width="16" height="22" rx="7" fill={colors.primary} stroke={ink} strokeWidth="2.5" />
+          <ellipse cx="66" cy="149" rx="10" ry="5" fill={colors.primary} stroke={ink} strokeWidth="2.2" />
+          <ellipse cx="94" cy="149" rx="10" ry="5" fill={colors.primary} stroke={ink} strokeWidth="2.2" />
+          <circle cx="60" cy="150" r="2" fill="#FEF3C7" stroke={ink} strokeWidth="1" />
+          <circle cx="66" cy="151" r="2" fill="#FEF3C7" stroke={ink} strokeWidth="1" />
+          <circle cx="94" cy="151" r="2" fill="#FEF3C7" stroke={ink} strokeWidth="1" />
+          <circle cx="100" cy="150" r="2" fill="#FEF3C7" stroke={ink} strokeWidth="1" />
         </g>
       );
     }
 
     return (
       <g>
-        {/* Hero Boots */}
-        <rect x="62" y="132" width="14" height="22" rx="4" fill="#0f172a" stroke={colors.secondary} strokeWidth="1.5" />
-        <rect x="84" y="132" width="14" height="22" rx="4" fill="#0f172a" stroke={colors.secondary} strokeWidth="1.5" />
-        <line x1="62" y1="140" x2="76" y2="140" stroke={colors.primary} strokeWidth="1.5" />
-        <line x1="84" y1="140" x2="98" y2="140" stroke={colors.primary} strokeWidth="1.5" />
+        <rect x="61" y="130" width="15" height="22" rx="4" fill="#6B3F21" stroke={ink} strokeWidth="2.3" />
+        <rect x="84" y="130" width="15" height="22" rx="4" fill="#6B3F21" stroke={ink} strokeWidth="2.3" />
+        <line x1="61" y1="138" x2="76" y2="138" stroke="#E0A83A" strokeWidth="2.5" />
+        <line x1="84" y1="138" x2="99" y2="138" stroke="#E0A83A" strokeWidth="2.5" />
       </g>
     );
   };
 
-  // ========================================================
-  // 3. RENDER TORSO / ARMOR
-  // ========================================================
+  // 3. TORSO / ARMOR
   const renderTorso = () => {
-    // 3A. Equipped Armor Overrides
     if (equipment?.armor === 'armor-cyber') {
       return (
         <g>
-          <path d="M 50 74 Q 80 80 110 74 L 104 135 Q 80 144 56 135 Z" fill="#0b0e1e" stroke="#00f0ff" strokeWidth="2.5" />
-          <path d="M 80 84 L 80 118" stroke="#00f0ff" strokeWidth="3" />
-          <path d="M 64 88 L 74 98 L 74 122" stroke="#bd00ff" strokeWidth="2" fill="none" />
-          <path d="M 96 88 L 86 98 L 86 122" stroke="#bd00ff" strokeWidth="2" fill="none" />
-          <circle cx="80" cy="98" r="8" fill="#00f0ff" opacity="0.4" className="animate-ping" />
-          <circle cx="80" cy="98" r="6" fill="#00f0ff" stroke="#ffffff" strokeWidth="1.5" />
+          <path d="M 50 76 Q 80 82 110 76 L 104 134 Q 80 142 56 134 Z" fill="#CBD5E1" stroke={ink} strokeWidth="2.5" />
+          <polygon points="80,88 90,101 80,115 70,101" fill="#7855A8" stroke={ink} strokeWidth="1.6" />
+          <rect x="57" y="118" width="46" height="8" rx="3" fill="#7A4B2A" stroke={ink} strokeWidth="1.8" />
         </g>
       );
     }
     if (equipment?.armor === 'armor-dragon') {
       return (
         <g>
-          <path d="M 50 74 Q 80 80 110 74 L 104 135 Q 80 144 56 135 Z" fill="#1e293b" stroke="#fbbf24" strokeWidth="3" />
-          <polygon points="80,84 92,100 80,122 68,100" fill="#f59e0b" stroke="#fbbf24" strokeWidth="1" />
-          <circle cx="80" cy="100" r="5" fill="#ef4444" />
+          <path d="M 50 76 Q 80 82 110 76 L 104 134 Q 80 142 56 134 Z" fill="#D97706" stroke={ink} strokeWidth="2.5" />
+          <polygon points="80,86 93,102 80,122 67,102" fill="#FDE047" stroke={ink} strokeWidth="1.8" />
+          <circle cx="80" cy="102" r="5" fill="#C0392B" stroke={ink} strokeWidth="1.3" />
         </g>
       );
     }
     if (equipment?.armor === 'armor-iron') {
       return (
         <g>
-          <path d="M 50 74 Q 80 80 110 74 L 104 135 Q 80 144 56 135 Z" fill="#475569" stroke="#94a3b8" strokeWidth="2.5" />
-          <polygon points="80,90 88,102 78,114 72,102" fill="#38bdf8" />
+          <path d="M 50 76 Q 80 82 110 76 L 104 134 Q 80 142 56 134 Z" fill="#94A3B8" stroke={ink} strokeWidth="2.5" />
+          <polygon points="80,90 89,102 80,115 71,102" fill="#3474A8" stroke={ink} strokeWidth="1.6" />
+          <rect x="58" y="118" width="44" height="7" rx="2" fill="#6B3F21" stroke={ink} strokeWidth="1.8" />
         </g>
       );
     }
 
-    // 3B. Archetype-Specific Torsos
     if (archetype === 'monster') {
-      // Dragon Zen Belly & Body
+      /* Cute Dragon Torso with Striped Cream Belly (Just like George in Mockup!) */
       return (
         <g>
-          <path d="M 50 74 Q 80 80 110 74 L 104 135 Q 80 145 56 135 Z" fill={colors.primary} stroke={colors.dark} strokeWidth="2" />
-          {/* Light Scaled Belly Plate */}
-          <ellipse cx="80" cy="108" rx="16" ry="24" fill={colors.light} stroke={colors.secondary} strokeWidth="1.5" />
-          <line x1="68" y1="98" x2="92" y2="98" stroke={colors.secondary} strokeWidth="1.5" />
-          <line x1="66" y1="108" x2="94" y2="108" stroke={colors.secondary} strokeWidth="1.5" />
-          <line x1="69" y1="118" x2="91" y2="118" stroke={colors.secondary} strokeWidth="1.5" />
+          <path
+            d="M 52 78 Q 80 84 108 78 L 104 132 Q 80 142 56 132 Z"
+            fill={colors.primary}
+            stroke={ink}
+            strokeWidth="2.5"
+          />
+          <ellipse cx="80" cy="108" rx="16" ry="22" fill={colors.belly} stroke={ink} strokeWidth="2" />
+          <line x1="66" y1="98" x2="94" y2="98" stroke="#C9985A" strokeWidth="1.6" />
+          <line x1="65" y1="107" x2="95" y2="107" stroke="#C9985A" strokeWidth="1.6" />
+          <line x1="67" y1="116" x2="93" y2="116" stroke="#C9985A" strokeWidth="1.6" />
+          {/* Backpack straps on chest if backpack equipped */}
+          {accessory === 'backpack' && (
+            <g stroke="#7A4B2A" strokeWidth="4" strokeLinecap="round">
+              <line x1="60" y1="80" x2="64" y2="112" />
+              <line x1="100" y1="80" x2="96" y2="112" />
+            </g>
+          )}
+        </g>
+      );
+    }
+
+    if (archetype === 'explorer') {
+      return (
+        <g>
+          <path d="M 50 76 Q 80 82 110 76 L 104 134 Q 80 142 56 134 Z" fill="#3B8A44" stroke={ink} strokeWidth="2.5" />
+          <line x1="56" y1="78" x2="100" y2="128" stroke="#7A4B2A" strokeWidth="7" strokeLinecap="round" />
+          <rect x="56" y="114" width="48" height="8" rx="3" fill="#7A4B2A" stroke={ink} strokeWidth="2" />
+          <rect x="75" y="113" width="10" height="10" rx="2" fill="#F5B041" stroke={ink} strokeWidth="1.5" />
         </g>
       );
     }
 
     if (archetype === 'wizard') {
-      // Starry Wizard Robe
       return (
         <g>
-          <path d="M 50 74 Q 80 80 110 74 L 105 136 Q 80 144 55 136 Z" fill="#312e81" stroke="#818cf8" strokeWidth="2" />
-          {/* Golden Robe Cord & Collar */}
-          <polygon points="80,96 66,75 94,75" fill="#818cf8" opacity="0.8" />
-          <line x1="60" y1="118" x2="100" y2="118" stroke="#fbbf24" strokeWidth="2.5" />
-          <circle cx="80" cy="118" r="4" fill="#f59e0b" />
-          {/* Robe Stars */}
-          <circle cx="72" cy="98" r="2.5" fill="#fbbf24" />
-          <circle cx="88" cy="104" r="2" fill="#38bdf8" />
-          <circle cx="74" cy="128" r="2" fill="#f43f5e" />
-          <circle cx="88" cy="126" r="2.5" fill="#fbbf24" />
+          <path d="M 50 76 Q 80 82 110 76 L 106 136 Q 80 144 54 136 Z" fill={colors.primary} stroke={ink} strokeWidth="2.5" />
+          <polygon points="80,96 66,77 94,77" fill={colors.light} stroke={ink} strokeWidth="1.6" />
+          <line x1="58" y1="116" x2="102" y2="116" stroke="#F5B041" strokeWidth="4" />
+          <circle cx="80" cy="116" r="4.5" fill="#FDE047" stroke={ink} strokeWidth="1.5" />
         </g>
       );
     }
 
     if (archetype === 'knight') {
-      // Golden / Steel Knight Breastplate
       return (
         <g>
-          <path d="M 50 74 Q 80 80 110 74 L 104 135 Q 80 144 56 135 Z" fill="#334155" stroke="#94a3b8" strokeWidth="2.5" />
-          {/* Golden Knight Crest */}
-          <path d="M 64 78 L 96 78 L 92 110 L 80 122 L 68 110 Z" fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
-          {/* Red Crest Insignia Cross */}
-          <polygon points="80,84 86,92 80,104 74,92" fill="#ef4444" />
-          <circle cx="80" cy="94" r="2.5" fill="#ffffff" />
-          {/* Shoulder Armor Pads */}
-          <ellipse cx="50" cy="78" rx="8" ry="6" fill="#475569" stroke="#94a3b8" strokeWidth="1.5" />
-          <ellipse cx="110" cy="78" rx="8" ry="6" fill="#475569" stroke="#94a3b8" strokeWidth="1.5" />
+          <path d="M 50 76 Q 80 82 110 76 L 104 134 Q 80 142 56 134 Z" fill="#94A3B8" stroke={ink} strokeWidth="2.5" />
+          <path d="M 64 80 L 96 80 L 92 110 L 80 122 L 68 110 Z" fill="#E8A938" stroke={ink} strokeWidth="2" />
+          <polygon points="80,87 86,97 80,109 74,97" fill="#C0563B" stroke={ink} strokeWidth="1.2" />
         </g>
       );
     }
 
-    // Default: Cosmic Superhero Suit (Hero)
     return (
       <g>
-        <path d="M 52 75 Q 80 81 108 75 L 102 135 Q 80 142 58 135 Z" fill="#1e1b4b" stroke={colors.secondary} strokeWidth="2" />
-        {/* Superhero Lightning Bolt Emblem */}
-        <polygon points="80,84 72,102 82,102 78,118 90,98 80,98" fill="#fde047" className="drop-shadow-[0_0_6px_#fde047]" />
+        <path d="M 52 76 Q 80 82 108 76 L 102 134 Q 80 142 58 134 Z" fill={colors.primary} stroke={ink} strokeWidth="2.5" />
+        <polygon points="80,86 72,102 82,102 78,118 90,98 80,98" fill="#FDE047" stroke={ink} strokeWidth="1.6" />
+        <rect x="57" y="118" width="46" height="7" rx="2" fill="#7A4B2A" stroke={ink} strokeWidth="1.8" />
       </g>
     );
   };
 
-  // ========================================================
-  // 4. RENDER HEAD, EYES & EXPRESSION
-  // ========================================================
-  const renderHeadAndFace = () => {
-    // If full helmet is equipped, full helmet handles the face
-    if (equipment?.helmet === 'helm-steel') {
-      return null;
-    }
+  // 4. EXPRESSIONS, EYES & FACIAL TRAITS
+  const renderFaceFeatures = (isDragon: boolean) => {
+    const eyeY = isDragon ? 51 : 53;
+    const mouthY = isDragon ? 65 : 65;
+    const eyeR = eyeStyle === 'big' ? 5.6 : eyeStyle === 'bold' ? 4.8 : 5.3;
 
-    // 4A. Dragon Head
+    const renderEye = (cx: number, isRight: boolean) => {
+      if (expression === 'wink' && isRight) {
+        return (
+          <path
+            d={`M ${cx - 6} ${eyeY} Q ${cx} ${eyeY - 6} ${cx + 6} ${eyeY}`}
+            stroke={ink}
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        );
+      }
+      if (expression === 'playful' || expression === 'celebrating') {
+        return (
+          <path
+            d={`M ${cx - 5.5} ${eyeY + 1} Q ${cx} ${eyeY - 6} ${cx + 5.5} ${eyeY + 1}`}
+            stroke={ink}
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        );
+      }
+      if (expression === 'surprised') {
+        return (
+          <g>
+            <circle cx={cx} cy={eyeY} r={eyeR + 1.2} fill="#FFFBF2" stroke={ink} strokeWidth="2" />
+            <circle cx={cx} cy={eyeY} r={eyeR - 1.4} fill={ink} />
+            <circle cx={cx - 1.5} cy={eyeY - 1.8} r="1.7" fill="#FFFFFF" />
+          </g>
+        );
+      }
+
+      return (
+        <g>
+          <circle cx={cx} cy={eyeY} r={eyeR + 1} fill="#FFFBF2" stroke={ink} strokeWidth="1.8" />
+          <circle cx={cx} cy={eyeY} r={eyeR - 0.6} fill={ink} />
+          <circle cx={cx - 1.8} cy={eyeY - 1.8} r="2" fill="#FFFFFF" />
+          {eyeStyle === 'sparkle' && <circle cx={cx + 1.8} cy={eyeY + 1.6} r="1.2" fill="#FFFFFF" />}
+        </g>
+      );
+    };
+
+    return (
+      <g>
+        {/* Eyebrows for determined / annoyed / focused / bold */}
+        {(expression === 'determined' || expression === 'annoyed' || eyeStyle === 'bold') && (
+          <g stroke={ink} strokeWidth="2.8" strokeLinecap="round">
+            <line x1="62" y1={eyeY - 9} x2="75" y2={eyeY - 5.5} />
+            <line x1="98" y1={eyeY - 9} x2="85" y2={eyeY - 5.5} />
+          </g>
+        )}
+        {expression === 'focused' && (
+          <g stroke={ink} strokeWidth="2.6" strokeLinecap="round">
+            <line x1="63" y1={eyeY - 8} x2="75" y2={eyeY - 8} />
+            <line x1="85" y1={eyeY - 8} x2="97" y2={eyeY - 8} />
+          </g>
+        )}
+
+        {/* Eyes */}
+        {renderEye(69, false)}
+        {renderEye(91, true)}
+
+        {/* Blush Cheeks */}
+        {blush && (
+          <g opacity="0.45">
+            <ellipse cx="59" cy={eyeY + 8} rx="4.8" ry="2.6" fill="#F06B6B" />
+            <ellipse cx="101" cy={eyeY + 8} rx="4.8" ry="2.6" fill="#F06B6B" />
+          </g>
+        )}
+
+        {/* Cute Freckles */}
+        {freckles && (
+          <g fill="#8C4A2B" opacity="0.7">
+            <circle cx="58" cy={eyeY + 6} r="1.1" />
+            <circle cx="62" cy={eyeY + 8} r="1.1" />
+            <circle cx="60" cy={eyeY + 10} r="1" />
+            <circle cx="102" cy={eyeY + 6} r="1.1" />
+            <circle cx="98" cy={eyeY + 8} r="1.1" />
+            <circle cx="100" cy={eyeY + 10} r="1" />
+          </g>
+        )}
+
+        {/* Mouth by Expression */}
+        {expression === 'surprised' ? (
+          <ellipse cx="80" cy={mouthY + 1} rx="4.8" ry="6" fill="#B93B36" stroke={ink} strokeWidth="2" />
+        ) : expression === 'annoyed' || expression === 'tired' ? (
+          <path d={`M 73 ${mouthY + 4} Q 80 ${mouthY - 2} 87 ${mouthY + 4}`} stroke={ink} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        ) : expression === 'determined' ? (
+          <path d={`M 73 ${mouthY + 1} Q 82 ${mouthY + 3} 88 ${mouthY - 2}`} stroke={ink} strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        ) : (
+          /* Happy / Wink / Playful Open Cheerful Smile */
+          <g>
+            <path
+              d={`M 70 ${mouthY - 2} Q 80 ${mouthY + 10} 90 ${mouthY - 2} Z`}
+              fill="#B93B36"
+              stroke={ink}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <ellipse cx="80" cy={mouthY + 3.5} rx="4.5" ry="2.2" fill="#F28B82" />
+            {/* Friendly little dragon fangs */}
+            {fangs && (
+              <g fill="#FFFBF2" stroke={ink} strokeWidth="1">
+                <polygon points={`73,${mouthY - 1.5} 75,${mouthY + 2.5} 77,${mouthY - 1.5}`} />
+                <polygon points={`83,${mouthY - 1.5} 85,${mouthY + 2.5} 87,${mouthY - 1.5}`} />
+              </g>
+            )}
+          </g>
+        )}
+      </g>
+    );
+  };
+
+  // 5. HEAD, HAIR & HORNS (4 Free Basic Styles!)
+  const renderHeadAndFace = () => {
+    if (equipment?.helmet === 'helm-steel') return null;
+
     if (archetype === 'monster') {
       return (
         <g>
-          {/* Dragon Horns on Head */}
-          <path d="M 60 38 Q 44 14 52 6 Q 62 14 66 32 Z" fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
-          <path d="M 100 38 Q 116 14 108 6 Q 98 14 94 32 Z" fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
+          {/* Dragon Side Cheek Fins */}
+          <polygon points="50,50 40,46 47,57" fill={colors.primary} stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+          <polygon points="110,50 120,46 113,57" fill={colors.primary} stroke={ink} strokeWidth="2" strokeLinejoin="round" />
 
-          {/* Dragon Head Oval */}
-          <ellipse cx="80" cy="52" rx="28" ry="25" fill={colors.primary} stroke={colors.dark} strokeWidth="2" />
-
-          {/* Dragon Snout */}
-          <ellipse cx="80" cy="60" rx="15" ry="11" fill={colors.light} stroke={colors.secondary} strokeWidth="1.5" />
-          {/* Nostrils */}
-          <circle cx="76" cy="58" r="1.5" fill={colors.dark} />
-          <circle cx="84" cy="58" r="1.5" fill={colors.dark} />
-
-          {/* Expression Mouth */}
-          {expression === 'celebrating' ? (
-            <path d="M 74 62 Q 80 70 86 62 Z" fill="#ef4444" stroke={colors.dark} strokeWidth="1" />
-          ) : expression === 'determined' ? (
-            <path d="M 75 64 Q 82 66 86 62" stroke={colors.dark} strokeWidth="2" strokeLinecap="round" fill="none" />
-          ) : (
-            <path d="M 74 62 Q 80 67 86 62" stroke={colors.dark} strokeWidth="2" strokeLinecap="round" fill="none" />
-          )}
-
-          {/* Expression Eyes */}
-          {expression === 'celebrating' ? (
+          {/* 4 Basic Horn / Tuft Styles */}
+          {hairStyle === 'small' && (
             <g>
-              <path d="M 66 49 Q 71 43 76 49" stroke={colors.dark} strokeWidth="2.5" strokeLinecap="round" fill="none" />
-              <path d="M 84 49 Q 89 43 94 49" stroke={colors.dark} strokeWidth="2.5" strokeLinecap="round" fill="none" />
-            </g>
-          ) : expression === 'determined' ? (
-            <g>
-              <line x1="64" y1="44" x2="75" y2="47" stroke={colors.dark} strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="96" y1="44" x2="85" y2="47" stroke={colors.dark} strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="70" cy="50" r="4.5" fill={colors.dark} />
-              <circle cx="68" cy="48" r="1.5" fill="#ffffff" />
-              <circle cx="90" cy="50" r="4.5" fill={colors.dark} />
-              <circle cx="88" cy="48" r="1.5" fill="#ffffff" />
-            </g>
-          ) : (
-            /* Happy big dragon eyes */
-            <g>
-              <circle cx="70" cy="48" r="5" fill={colors.dark} />
-              <circle cx="68" cy="46" r="2" fill="#ffffff" />
-              <circle cx="90" cy="48" r="5" fill={colors.dark} />
-              <circle cx="88" cy="46" r="2" fill="#ffffff" />
-              {/* Cute Cheek Blush */}
-              <ellipse cx="60" cy="54" rx="4" ry="2.5" fill="#f43f5e" opacity="0.4" />
-              <ellipse cx="100" cy="54" rx="4" ry="2.5" fill="#f43f5e" opacity="0.4" />
+              <path d="M 62 34 Q 52 17 59 13 Q 66 19 69 32 Z" fill="#F3DFBA" stroke={ink} strokeWidth="2.2" />
+              <path d="M 98 34 Q 108 17 101 13 Q 94 19 91 32 Z" fill="#F3DFBA" stroke={ink} strokeWidth="2.2" />
             </g>
           )}
+          {hairStyle === 'curved' && (
+            <g>
+              <path d="M 60 36 Q 40 20 46 6 Q 56 12 67 31 Z" fill="#F3DFBA" stroke={ink} strokeWidth="2.2" />
+              <path d="M 100 36 Q 120 20 114 6 Q 104 12 93 31 Z" fill="#F3DFBA" stroke={ink} strokeWidth="2.2" />
+            </g>
+          )}
+          {hairStyle === 'tuft' && (
+            <g>
+              <path d="M 60 34 Q 52 20 58 16 Q 64 21 67 32 Z" fill="#F3DFBA" stroke={ink} strokeWidth="2" />
+              <path d="M 100 34 Q 108 20 102 16 Q 96 21 93 32 Z" fill="#F3DFBA" stroke={ink} strokeWidth="2" />
+              {/* Cute Adventurer Hair Tuft */}
+              <path d="M 66 32 Q 74 14 82 24 Q 88 12 94 28 Q 84 32 66 32 Z" fill="#7A4222" stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+            </g>
+          )}
+          {hairStyle === 'crest' && (
+            <g>
+              <path
+                d="M 68 31 L 74 14 L 80 24 L 86 12 L 92 26 L 96 32 Z"
+                fill={colors.dark}
+                stroke={ink}
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
+
+          {/* Dragon Head */}
+          <ellipse cx="80" cy="54" rx="30" ry="26" fill={colors.primary} stroke={ink} strokeWidth="2.6" />
+          {/* Subtle snout highlight */}
+          <circle cx="75" cy="58" r="1.4" fill={ink} />
+          <circle cx="85" cy="58" r="1.4" fill={ink} />
+
+          {renderFaceFeatures(true)}
         </g>
       );
     }
 
-    // 4B. Human Face (Wizard, Knight, Hero)
+    // Humanoid Heroes (Knight, Hero, Wizard, Explorer)
+    const hairColor =
+      archetype === 'wizard'
+        ? '#5B3A8A'
+        : archetype === 'explorer'
+        ? '#6D4C41'
+        : archetype === 'knight'
+        ? '#7A4B2A'
+        : '#3E2723';
+
     return (
       <g>
-        {/* Skin Head */}
-        <circle cx="80" cy="52" r="27" fill="#fed7aa" />
+        <circle cx="80" cy="54" r="27" fill="#F7CFA8" stroke={ink} strokeWidth="2.5" />
 
-        {/* Hair Styles by Archetype */}
-        {archetype === 'wizard' ? (
-          /* Wizard Mystical Long Hair */
-          <path d="M 53 48 Q 80 18 107 48 Q 108 66 102 74 Q 80 68 58 74 Q 52 66 53 48 Z" fill="#4338ca" />
-        ) : archetype === 'knight' ? (
-          /* Knight Heroic Brown Cut */
-          <path d="M 53 48 Q 80 20 107 48 Q 100 28 80 26 Q 60 28 53 48 Z" fill="#78350f" />
-        ) : (
-          /* Cosmic Hero Dark Hair */
-          <path d="M 53 48 Q 80 20 107 48 Q 100 32 80 30 Q 60 32 53 48 Z" fill="#1e1b4b" />
+        {/* 4 Basic Hairstyles */}
+        {hairStyle === 'small' && (
+          <path d="M 52 50 Q 80 20 108 50 Q 98 32 80 30 Q 62 32 52 50 Z" fill={hairColor} stroke={ink} strokeWidth="2.2" />
+        )}
+        {hairStyle === 'curved' && (
+          <path d="M 50 52 Q 62 18 96 24 Q 112 32 108 54 Q 94 34 78 36 Q 60 36 50 52 Z" fill={hairColor} stroke={ink} strokeWidth="2.2" />
+        )}
+        {hairStyle === 'tuft' && (
+          <path d="M 52 48 L 62 24 L 72 32 L 82 16 L 90 30 L 100 22 L 108 48 Q 80 34 52 48 Z" fill={hairColor} stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+        )}
+        {hairStyle === 'crest' && (
+          <path d="M 53 48 Q 66 26 74 28 L 80 12 L 86 28 Q 94 26 107 48 Q 80 34 53 48 Z" fill={hairColor} stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
         )}
 
-        {/* Headband for Hero */}
-        {archetype === 'hero' && (
-          <path d="M 53 46 Q 80 38 107 46 L 106 52 Q 80 44 54 52 Z" fill={colors.primary} />
+        {archetype === 'explorer' && !equipment?.helmet && (
+          <g>
+            <path d="M 48 40 Q 80 16 112 36 Q 94 42 48 40 Z" fill="#3B8A44" stroke={ink} strokeWidth="2.2" />
+            <path d="M 98 32 Q 116 14 122 10 Q 112 24 104 34 Z" fill="#D04337" stroke={ink} strokeWidth="1.6" />
+          </g>
         )}
 
-        {/* Knight Golden Circlet */}
-        {archetype === 'knight' && !equipment?.helmet && (
-          <path d="M 52 45 Q 80 39 108 45 L 107 50 Q 80 44 53 50 Z" fill="#fbbf24" stroke="#d97706" strokeWidth="1" />
-        )}
-
-        {/* Wizard Pointy Hat */}
         {archetype === 'wizard' && !equipment?.helmet && (
           <g>
-            <ellipse cx="80" cy="38" rx="36" ry="8" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.5" />
-            <path d="M 54 37 Q 80 2 104 22 L 96 37 Z" fill="#312e81" stroke="#818cf8" strokeWidth="1.5" />
-            <rect x="74" y="32" width="12" height="6" fill="#fbbf24" rx="1" />
-            <circle cx="104" cy="22" r="3.5" fill="#fde047" className="animate-pulse" />
+            <ellipse cx="80" cy="36" rx="35" ry="8" fill="#4A2E75" stroke={ink} strokeWidth="2" />
+            <path d="M 54 35 Q 80 2 104 20 L 96 35 Z" fill="#7855A8" stroke={ink} strokeWidth="2" />
+            <rect x="74" y="30" width="12" height="6" fill="#F5B041" stroke={ink} strokeWidth="1.2" rx="1" />
           </g>
         )}
 
-        {/* Expression: Eyes and Eyebrows */}
-        {expression === 'celebrating' ? (
-          <g>
-            {/* Joyful Arch Eyes */}
-            <path d="M 65 52 Q 70 45 75 52" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" fill="none" />
-            <path d="M 85 52 Q 90 45 95 52" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" fill="none" />
-            {/* Big Open Laughing Mouth */}
-            <path d="M 72 61 Q 80 72 88 61 Z" fill="#e11d48" stroke="#9f1239" strokeWidth="1.5" />
-            <ellipse cx="80" cy="65" rx="4" ry="2" fill="#fda4af" />
-            <ellipse cx="62" cy="56" rx="5" ry="3" fill="#fb7185" opacity="0.5" />
-            <ellipse cx="98" cy="56" rx="5" ry="3" fill="#fb7185" opacity="0.5" />
-          </g>
-        ) : expression === 'determined' ? (
-          <g>
-            {/* Intense Eyebrows */}
-            <line x1="64" y1="44" x2="75" y2="47" stroke="#0f172a" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="96" y1="44" x2="85" y2="47" stroke="#0f172a" strokeWidth="2.5" strokeLinecap="round" />
-            <circle cx="70" cy="52" r="4.5" fill="#0f172a" />
-            <circle cx="68" cy="50" r="1.5" fill="#ffffff" />
-            <circle cx="90" cy="52" r="4.5" fill="#0f172a" />
-            <circle cx="88" cy="50" r="1.5" fill="#ffffff" />
-            {/* Confident Smirk */}
-            <path d="M 75 64 Q 82 66 87 61" stroke="#0f172a" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-          </g>
-        ) : (
-          /* Happy Smile */
-          <g>
-            <circle cx="70" cy="52" r="4.5" fill="#0f172a" />
-            <circle cx="68" cy="50" r="1.5" fill="#ffffff" />
-            <circle cx="90" cy="52" r="4.5" fill="#0f172a" />
-            <circle cx="88" cy="50" r="1.5" fill="#ffffff" />
-            <path d="M 74 63 Q 80 69 86 63" stroke="#0f172a" strokeWidth="2" strokeLinecap="round" fill="none" />
-            <ellipse cx="64" cy="58" rx="4" ry="2" fill="#f43f5e" opacity="0.3" />
-            <ellipse cx="96" cy="58" rx="4" ry="2" fill="#f43f5e" opacity="0.3" />
-          </g>
-        )}
+        {renderFaceFeatures(false)}
       </g>
     );
   };
 
-  // ========================================================
-  // 5. RENDER ACCESSORY (CROWN, GLASSES, HORNS, SHIELD, WAND)
-  // ========================================================
-  const renderAccessory = () => {
-    return (
-      <g>
-        {/* Crown (accessory === 'crown' or equipment helm-crown) */}
-        {(accessory === 'crown' || equipment?.helmet === 'helm-crown') && (
-          <g className="animate-bounce">
-            <polygon points="62,26 66,10 73,18 80,6 87,18 94,10 98,26" fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
-            <circle cx="80" cy="11" r="2.5" fill="#ef4444" />
-            <circle cx="66" cy="14" r="2" fill="#3b82f6" />
-            <circle cx="94" cy="14" r="2" fill="#10b981" />
-          </g>
-        )}
+  // 6. ACCESSORIES (Unlocked by Level!)
+  const renderAccessory = () => (
+    <g>
+      {/* Red Cozy Scarf (Nv. 1 Unlocked) */}
+      {accessory === 'scarf' && (
+        <g>
+          <path d="M 55 77 Q 80 88 105 77 L 103 87 Q 80 96 57 87 Z" fill="#C93B32" stroke={ink} strokeWidth="2.2" />
+          <path d="M 88 85 L 98 112 L 86 110 L 80 86 Z" fill="#B52F27" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+        </g>
+      )}
 
-        {/* Glasses (accessory === 'glasses') */}
-        {accessory === 'glasses' && (
-          <g>
-            <circle cx="70" cy="51" r="8" fill="none" stroke="#38bdf8" strokeWidth="2" />
-            <circle cx="90" cy="51" r="8" fill="none" stroke="#38bdf8" strokeWidth="2" />
-            <line x1="78" y1="51" x2="82" y2="51" stroke="#38bdf8" strokeWidth="2" />
-            <line x1="66" y1="48" x2="72" y2="48" stroke="#ffffff" strokeWidth="1.5" opacity="0.8" />
-            <line x1="86" y1="48" x2="92" y2="48" stroke="#ffffff" strokeWidth="1.5" opacity="0.8" />
-          </g>
-        )}
+      {/* Sage Glasses (Nv. 4) */}
+      {accessory === 'glasses' && (
+        <g>
+          <circle cx="69" cy="52" r="8.5" fill="#FFFBF2" fillOpacity="0.28" stroke="#6B4423" strokeWidth="2.4" />
+          <circle cx="91" cy="52" r="8.5" fill="#FFFBF2" fillOpacity="0.28" stroke="#6B4423" strokeWidth="2.4" />
+          <line x1="77.5" y1="52" x2="82.5" y2="52" stroke="#6B4423" strokeWidth="2.4" />
+        </g>
+      )}
 
-        {/* Horns (accessory === 'horns') */}
-        {accessory === 'horns' && (
-          <g className="animate-pulse">
-            <path d="M 58 34 Q 40 10 46 2 Q 58 10 64 28 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
-            <path d="M 102 34 Q 120 10 114 2 Q 102 10 96 28 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
-            <circle cx="46" cy="2" r="3" fill="#ef4444" className="animate-ping" />
-            <circle cx="114" cy="2" r="3" fill="#ef4444" className="animate-ping" />
-          </g>
-        )}
+      {/* Fire Horns (Nv. 8) */}
+      {accessory === 'horns' && (
+        <g>
+          <path d="M 58 34 Q 38 10 46 2 Q 58 10 64 28 Z" fill="#F59E0B" stroke={ink} strokeWidth="2.2" />
+          <path d="M 102 34 Q 122 10 114 2 Q 102 10 96 28 Z" fill="#F59E0B" stroke={ink} strokeWidth="2.2" />
+          <circle cx="46" cy="4" r="3" fill="#EF4444" />
+          <circle cx="114" cy="4" r="3" fill="#EF4444" />
+        </g>
+      )}
 
-        {/* Extra Shield (accessory === 'shield') */}
-        {accessory === 'shield' && (
-          <g>
-            <path d="M 32 94 L 48 94 L 46 122 Q 40 130 32 126 Q 24 130 18 122 L 16 94 Z" fill="#0284c7" stroke="#38bdf8" strokeWidth="2" />
-            <polygon points="32,100 37,108 32,118 27,108" fill="#fbbf24" />
-          </g>
-        )}
+      {/* Golden Royal Crown (Nv. 12 or Helm Crown) */}
+      {(accessory === 'crown' || equipment?.helmet === 'helm-crown') && (
+        <g>
+          <polygon
+            points="62,28 66,11 73,19 80,6 87,19 94,11 98,28"
+            fill="#F5B942"
+            stroke={ink}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="80" cy="14" r="2.6" fill="#C93B32" />
+          <circle cx="67" cy="17" r="2" fill="#3474A8" />
+          <circle cx="93" cy="17" r="2" fill="#3B8A44" />
+        </g>
+      )}
 
-        {/* Magic Wand in Hand (accessory === 'wand', if no custom weapon equipped) */}
-        {accessory === 'wand' && !equipment?.weapon && (
-          <g>
-            <line x1="120" y1="120" x2="140" y2="78" stroke="#78350f" strokeWidth="4" strokeLinecap="round" />
-            <polygon points="140,78 143,70 146,78 154,78 148,83 150,91 143,86 136,91 138,83 132,78" fill="#fbbf24" stroke="#d97706" strokeWidth="1" />
-            <circle cx="143" cy="70" r="3" fill="#ffffff" className="animate-ping" />
-          </g>
-        )}
-      </g>
-    );
-  };
+      {/* Legacy Shield / Wand */}
+      {accessory === 'shield' && (
+        <g>
+          <path d="M 32 94 L 48 94 L 46 122 Q 40 130 32 126 Q 24 130 18 122 L 16 94 Z" fill="#3474A8" stroke={ink} strokeWidth="2.2" />
+          <polygon points="32,100 37,108 32,118 27,108" fill="#F5B041" stroke={ink} strokeWidth="1" />
+        </g>
+      )}
 
-  // ========================================================
-  // 6. RENDER EQUIPPED HELMET / VISOR
-  // ========================================================
+      {accessory === 'wand' && !equipment?.weapon && (
+        <g>
+          <line x1="120" y1="120" x2="140" y2="78" stroke="#7A4B2A" strokeWidth="4.5" strokeLinecap="round" />
+          <polygon
+            points="140,78 143,70 146,78 154,78 148,83 150,91 143,86 136,91 138,83 132,78"
+            fill="#FDE047"
+            stroke={ink}
+            strokeWidth="1.5"
+          />
+        </g>
+      )}
+    </g>
+  );
+
+  // 7. EQUIPPED HELMET
   const renderEquipmentHelmet = () => {
     if (equipment?.helmet === 'helm-visor') {
       return (
-        <g className="animate-pulse">
-          <path d="M 52 46 Q 80 38 108 46 L 104 62 Q 80 70 56 62 Z" fill="#0f172a" stroke="#00f0ff" strokeWidth="2.5" />
-          <path d="M 56 49 Q 80 43 104 49 L 101 58 Q 80 64 59 58 Z" fill="#00f0ff" opacity="0.85" />
-          <line x1="62" y1="52" x2="98" y2="52" stroke="#ffffff" strokeWidth="1.5" opacity="0.9" />
-          <circle cx="51" cy="54" r="4.5" fill="#bd00ff" stroke="#00f0ff" strokeWidth="1.5" />
-          <circle cx="109" cy="54" r="4.5" fill="#bd00ff" stroke="#00f0ff" strokeWidth="1.5" />
+        <g>
+          <path d="M 52 46 Q 80 39 108 46 L 105 58 Q 80 63 55 58 Z" fill="#7A4B2A" stroke={ink} strokeWidth="2" />
+          <circle cx="69" cy="52" r="7.5" fill="#CBE3F6" stroke="#D97706" strokeWidth="2.5" />
+          <circle cx="91" cy="52" r="7.5" fill="#CBE3F6" stroke="#D97706" strokeWidth="2.5" />
         </g>
       );
     }
     if (equipment?.helmet === 'helm-steel') {
       return (
         <g>
-          <ellipse cx="80" cy="50" rx="33" ry="34" fill="#64748b" stroke="#e2e8f0" strokeWidth="2.5" />
-          <path d="M 54 48 Q 80 43 106 48 L 102 61 Q 80 66 58 61 Z" fill="#0f172a" />
-          <ellipse cx="69" cy="54" rx="4" ry="2.5" fill="#38bdf8" />
-          <ellipse cx="91" cy="54" rx="4" ry="2.5" fill="#38bdf8" />
-          <path d="M 72 20 Q 80 8 88 20 Q 80 26 72 20 Z" fill={colors.primary} />
-          <circle cx="80" cy="15" r="6" fill="#fbbf24" />
+          <ellipse cx="80" cy="52" rx="33" ry="33" fill="#94A3B8" stroke={ink} strokeWidth="2.5" />
+          <path d="M 54 50 Q 80 45 106 50 L 102 63 Q 80 68 58 63 Z" fill="#3E2723" />
+          <ellipse cx="69" cy="56" rx="4" ry="2.5" fill="#FDE68A" />
+          <ellipse cx="91" cy="56" rx="4" ry="2.5" fill="#FDE68A" />
+          <path d="M 72 22 Q 80 10 88 22 Q 80 28 72 22 Z" fill="#C0563B" stroke={ink} strokeWidth="1.8" />
         </g>
       );
     }
     if (equipment?.helmet === 'helm-bandana') {
       return (
         <g>
-          <path d="M 52 40 Q 80 34 108 40 L 107 48 Q 80 42 53 48 Z" fill="#f43f5e" />
-          <circle cx="106" cy="46" r="3" fill="#f43f5e" />
-          <path d="M 106 46 Q 118 52 114 62" stroke="#f43f5e" strokeWidth="2.5" fill="none" />
+          <path d="M 52 42 Q 80 36 108 42 L 107 49 Q 80 44 53 49 Z" fill="#C0563B" stroke={ink} strokeWidth="1.8" />
         </g>
       );
     }
     return null;
   };
 
-  // ========================================================
-  // 7. RENDER GLOVES / GAUNTLETS
-  // ========================================================
+  // 8. ARMS / GLOVES
   const renderGloves = () => {
-    if (equipment?.gloves === 'gloves-power') {
-      return (
-        <g>
-          <ellipse cx="44" cy="120" rx="7" ry="10" fill="#00f0ff" stroke="#bd00ff" strokeWidth="2" className="animate-pulse" />
-          <ellipse cx="116" cy="120" rx="7" ry="10" fill="#00f0ff" stroke="#bd00ff" strokeWidth="2" className="animate-pulse" />
-        </g>
-      );
-    }
-    if (equipment?.gloves === 'gloves-gauntlet') {
-      return (
-        <g>
-          <ellipse cx="44" cy="120" rx="8" ry="11" fill="#475569" stroke="#fbbf24" strokeWidth="2" />
-          <ellipse cx="116" cy="120" rx="8" ry="11" fill="#475569" stroke="#fbbf24" strokeWidth="2" />
-        </g>
-      );
-    }
+    const fill =
+      equipment?.gloves === 'gloves-power'
+        ? '#D97706'
+        : equipment?.gloves === 'gloves-gauntlet'
+        ? '#94A3B8'
+        : archetype === 'monster'
+        ? colors.primary
+        : '#7A4B2A';
+
     return (
       <g>
-        <ellipse cx="44" cy="120" rx="6" ry="8" fill={archetype === 'monster' ? colors.secondary : '#78350f'} />
-        <ellipse cx="116" cy="120" rx="6" ry="8" fill={archetype === 'monster' ? colors.secondary : '#78350f'} />
+        <ellipse cx="45" cy="112" rx="7.5" ry="9.5" fill={fill} stroke={ink} strokeWidth="2.3" />
+        <ellipse cx="115" cy="112" rx="7.5" ry="9.5" fill={fill} stroke={ink} strokeWidth="2.3" />
       </g>
     );
   };
 
-  // ========================================================
-  // 8. RENDER WEAPON
-  // ========================================================
+  // 9. WEAPON (Held proudly in left hand like mockup!)
   const renderWeapon = () => {
     if (equipment?.weapon === 'weapon-laser') {
       return (
         <g>
-          <rect x="118" y="118" width="8" height="24" rx="3" fill="#1e1b4b" stroke="#00f0ff" strokeWidth="1.5" />
-          <path d="M 122 118 L 148 42 Q 152 38 153 43 L 126 118 Z" fill="#00f0ff" className="drop-shadow-[0_0_8px_#00f0ff]" />
-          <line x1="123" y1="116" x2="150" y2="40" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M 121 118 L 149 40" stroke="#bd00ff" strokeWidth="6" opacity="0.4" strokeLinecap="round" />
+          <rect x="33" y="106" width="8" height="20" rx="2.5" fill="#7A4B2A" stroke={ink} strokeWidth="2" />
+          <polygon points="25,106 49,106 37,99" fill="#F59E0B" stroke={ink} strokeWidth="1.8" />
+          <path d="M 32 100 L 18 42 L 28 40 L 42 100 Z" fill="#FDE68A" stroke={ink} strokeWidth="2" />
         </g>
       );
     }
     if (equipment?.weapon === 'weapon-cosmic') {
       return (
         <g>
-          <rect x="118" y="118" width="8" height="24" rx="3" fill="#78350f" stroke="#fbbf24" strokeWidth="1.5" />
-          <polygon points="114,118 130,118 122,112" fill="#fbbf24" />
-          <path d="M 122 112 L 146 36 L 150 38 L 124 112 Z" fill="#fde047" className="drop-shadow-[0_0_10px_#fde047]" />
-          <line x1="123" y1="112" x2="148" y2="36" stroke="#ffffff" strokeWidth="2" />
-          <circle cx="148" cy="36" r="4" fill="#ffffff" className="animate-ping" />
+          <rect x="33" y="106" width="8" height="20" rx="2.5" fill="#6D4C41" stroke={ink} strokeWidth="2" />
+          <polygon points="25,106 49,106 37,99" fill="#FDE047" stroke={ink} strokeWidth="1.8" />
+          <path d="M 32 100 L 17 38 L 27 36 L 42 100 Z" fill="#F59E0B" stroke={ink} strokeWidth="2" />
         </g>
       );
     }
     if (equipment?.weapon === 'weapon-steel') {
       return (
         <g>
-          <rect x="119" y="120" width="7" height="22" rx="2" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
-          <polygon points="113,120 131,120 122,114" fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
-          <path d="M 121 114 L 144 52 L 147 54 L 124 114 Z" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-          <line x1="122" y1="114" x2="145" y2="52" stroke="#ffffff" strokeWidth="1" />
+          <rect x="34" y="106" width="7" height="19" rx="2" fill="#5C341A" stroke={ink} strokeWidth="1.8" />
+          <polygon points="26,106 48,106 37,100" fill="#D97706" stroke={ink} strokeWidth="1.6" />
+          <path d="M 33 100 L 21 50 L 30 48 L 41 100 Z" fill="#CBD5E1" stroke={ink} strokeWidth="2" />
         </g>
       );
     }
 
-    // Default weapon according to Archetype (if wand not equipped in accessory)
-    if (accessory === 'wand') {
-      return null; // Handled in renderAccessory
-    }
+    if (accessory === 'wand') return null;
 
-    if (archetype === 'wizard') {
-      // Wizard Celestial Staff
-      return (
-        <g>
-          <rect x="122" y="70" width="6" height="60" rx="3" fill="#78350f" stroke="#451a03" strokeWidth="1" />
-          <circle cx="125" cy="65" r="9" fill="#00f0ff" stroke="#ffffff" strokeWidth="1.5" className="animate-pulse" />
-          <circle cx="125" cy="65" r="5" fill="#bd00ff" />
-        </g>
-      );
-    }
-
-    if (archetype === 'knight') {
-      // Knight Steel Sword
-      return (
-        <g>
-          <rect x="119" y="120" width="7" height="20" rx="2" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
-          <polygon points="113,120 131,120 122,114" fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
-          <path d="M 121 114 L 144 56 L 147 58 L 124 114 Z" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-        </g>
-      );
-    }
-
-    if (archetype === 'monster') {
-      // Dragon Fire Sparkle
-      return (
-        <g className="animate-pulse">
-          <circle cx="126" cy="116" r="7" fill="#f59e0b" opacity="0.8" />
-          <circle cx="126" cy="116" r="4" fill="#ef4444" />
-        </g>
-      );
-    }
-
-    // Default wooden hero sword
+    // Classic Wooden Sword (held on left just like George in the mockup!)
     return (
       <g>
-        <rect x="119" y="122" width="7" height="20" rx="2" fill="#78350f" stroke="#451a03" strokeWidth="1" />
-        <path d="M 121 120 L 140 70 L 143 72 L 124 120 Z" fill="#b45309" stroke="#78350f" strokeWidth="1" />
+        <rect x="34" y="106" width="8" height="18" rx="2" fill="#7A4B2A" stroke={ink} strokeWidth="2" />
+        <rect x="27" y="102" width="22" height="6" rx="2" fill="#9A643A" stroke={ink} strokeWidth="2" />
+        <path d="M 32 102 L 21 56 L 31 53 L 43 102 Z" fill="#CFA068" stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+        <line x1="36" y1="100" x2="27" y2="59" stroke="#EED4AE" strokeWidth="1.6" />
       </g>
     );
   };
 
+  // 10. OPTIONAL COMPANION PET (Unlocked at higher levels)
+  const renderPet = () => {
+    if (pet === 'mini-dragon') {
+      return (
+        <g transform="translate(130 40)">
+          <ellipse cx="0" cy="0" rx="11" ry="9" fill="#558C4E" stroke={ink} strokeWidth="2" />
+          <circle cx="-3" cy="-1" r="2" fill={ink} />
+          <circle cx="4" cy="-1" r="2" fill={ink} />
+          <path d="M -9 -6 L -14 -12 L -5 -9 Z" fill="#F3DFBA" stroke={ink} strokeWidth="1.4" />
+        </g>
+      );
+    }
+    if (pet === 'wise-owl') {
+      return (
+        <g transform="translate(132 42)">
+          <ellipse cx="0" cy="0" rx="11" ry="12" fill="#9A6B42" stroke={ink} strokeWidth="2" />
+          <circle cx="-4" cy="-2" r="3.6" fill="#FFFBF2" stroke={ink} strokeWidth="1.4" />
+          <circle cx="4" cy="-2" r="3.6" fill="#FFFBF2" stroke={ink} strokeWidth="1.4" />
+          <circle cx="-4" cy="-2" r="1.5" fill={ink} />
+          <circle cx="4" cy="-2" r="1.5" fill={ink} />
+          <polygon points="0,1 -2.5,5 2.5,5" fill="#F5B041" stroke={ink} strokeWidth="1" />
+        </g>
+      );
+    }
+    if (pet === 'clockwork-drone') {
+      return (
+        <g transform="translate(132 40)">
+          <circle cx="0" cy="0" r="10" fill="#D4A558" stroke={ink} strokeWidth="2" />
+          <circle cx="0" cy="0" r="4.5" fill="#CBE3F6" stroke={ink} strokeWidth="1.5" />
+          <line x1="-13" y1="-10" x2="13" y2="-10" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className={`relative flex items-center justify-center ${sizeClasses} ${className}`}>
-      <svg viewBox="0 0 160 160" className="w-full h-full drop-shadow-2xl animate-float">
+      <svg viewBox="0 0 160 160" className="w-full h-full drop-shadow-[0_6px_8px_rgba(62,39,35,0.22)]">
         <defs>
-          <radialGradient id={`glow-${colors.primary}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={colors.glow} stopOpacity="0.45" />
-            <stop offset="60%" stopColor={colors.secondary} stopOpacity="0.25" />
+          <radialGradient id={`warm-aura-${colorScheme}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={colors.glow} stopOpacity="0.6" />
+            <stop offset="70%" stopColor={colors.glow} stopOpacity="0.16" />
             <stop offset="100%" stopColor="transparent" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Ambient Glow Aura */}
-        <circle cx="80" cy="80" r="74" fill={`url(#glow-${colors.primary})`} />
-
-        {/* 1. Back Layer (Tail, Wings, Cape) */}
+        <circle cx="80" cy="82" r="70" fill={`url(#warm-aura-${colorScheme})`} />
         {renderBackLayer()}
-
-        {/* 2. Legs & Feet */}
         {renderLegs()}
-
-        {/* 3. Torso / Body Armor */}
         {renderTorso()}
-
-        {/* 4. Head, Face & Expressions */}
         {renderHeadAndFace()}
-
-        {/* 5. Equipped Helmet Overlay (if any) */}
         {renderEquipmentHelmet()}
-
-        {/* 6. Accessory (Crown, Glasses, Horns, Extra Shield, Wand) */}
         {renderAccessory()}
-
-        {/* 7. Arms and Gloves */}
         {renderGloves()}
-
-        {/* 8. Weapon Layer */}
         {renderWeapon()}
+        {renderPet()}
       </svg>
     </div>
   );

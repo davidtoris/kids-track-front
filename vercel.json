@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|icons/|sw\\.js|manifest\\.webmanifest|cosmic-universe-bg\\.jpg).*)",
+      "source": "/((?!assets/|icons/|art/|sw\\.js|manifest\\.webmanifest|cosmic-universe-bg\\.jpg).*)",
       "destination": "/index.html"
     }
   ],

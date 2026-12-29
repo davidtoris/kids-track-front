@@ -1,32 +1,78 @@
-export type HeroArchetype = 'knight' | 'monster' | 'hero' | 'wizard';
+export type HeroArchetype = 'knight' | 'monster' | 'hero' | 'wizard' | 'explorer';
 
-export type EquipmentSlot = 'weapon' | 'armor' | 'helmet' | 'gloves' | 'wings';
+export type EquipmentDisplayZone = 'hand' | 'chest' | 'back' | 'head' | 'trinket';
+
+export type ActiveEquipmentSlot = 'weapon' | 'armor' | 'helmet' | 'wings' | 'trinket';
+
+/** 'gloves' se conserva como slot legacy para retrocompatibilidad con héroes guardados */
+export type EquipmentSlot = ActiveEquipmentSlot | 'outfit' | 'gloves';
+
+export type EquipmentImpactTier = 'subtle' | 'major';
 
 export interface EquipmentItem {
   id: string;
   name: string;
   slot: EquipmentSlot;
+  displayZone: EquipmentDisplayZone;
   icon: string;
   requiredLevel: number;
+  requiredXpAtLevel?: number;
   rarity: 'common' | 'rare' | 'epic' | 'legendary';
+  impact: EquipmentImpactTier;
   color: string;
   description: string;
   statBonus?: string;
+  badgeArt?: string;
+  pedestalOverlayArt?: string;
+  legacyAccessoryId?: HeroAccessoryId;
 }
 
 export interface HeroEquipmentState {
-  weapon?: string;
-  armor?: string;
-  helmet?: string;
+  weapon?: string;  // displayZone: 'hand'
+  armor?: string;   // displayZone: 'chest'
+  helmet?: string;  // displayZone: 'head'
+  wings?: string;   // displayZone: 'back' (mochilas, capas y alas)
+  trinket?: string; // displayZone: 'trinket' (insignia en pedestal/HUD)
+  outfit?: string;  // Variante ilustrada de equipo equipada en Armería
+  /** @deprecated Conservado como legacy para no romper JSON de héroes guardados */
   gloves?: string;
-  wings?: string;
 }
+
+export type HeroHairStyle = 'small' | 'curved' | 'tuft' | 'crest' | 'antlers';
+export type HeroEyeStyle = 'big' | 'bold' | 'sparkle';
+export type HeroPetId = 'none' | 'mini-dragon' | 'wise-owl' | 'clockwork-drone';
+
+export type HeroAccessoryId =
+  | 'none'
+  | 'backpack'
+  | 'scarf'
+  | 'glasses'
+  | 'cape'
+  | 'horns'
+  | 'crown'
+  | 'wand'
+  | 'shield';
 
 export interface HeroAvatarConfig {
   archetype: HeroArchetype;
-  colorScheme: string; // e.g. 'emerald', 'amber', 'purple', 'sky'
-  accessory: 'crown' | 'cape' | 'wand' | 'shield' | 'horns' | 'glasses';
-  expression: 'happy' | 'determined' | 'celebrating' | 'tired';
+  colorScheme: string; // e.g. 'rose', 'emerald', 'amber', 'purple', 'sky', 'indigo'
+  accessory: HeroAccessoryId;
+  expression:
+    | 'happy'
+    | 'wink'
+    | 'determined'
+    | 'surprised'
+    | 'playful'
+    | 'focused'
+    | 'annoyed'
+    | 'celebrating'
+    | 'tired';
+  hairStyle?: HeroHairStyle;
+  eyeStyle?: HeroEyeStyle;
+  freckles?: boolean;
+  blush?: boolean;
+  fangs?: boolean;
+  pet?: HeroPetId;
   equipment?: HeroEquipmentState;
 }
 

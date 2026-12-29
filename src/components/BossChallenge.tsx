@@ -1,21 +1,17 @@
-'use client';
-
 import React, { useState } from 'react';
 import { FamilyBossChallenge, ChildHero, TransactionLog } from '../types';
-import { 
-  Swords, 
-  Gift, 
-  Flame, 
-  Sparkles, 
-  Trophy, 
-  Users, 
-  ShieldAlert, 
-  CheckCircle2, 
-  Info, 
-  ChevronDown, 
-  ChevronUp, 
-  Target, 
-  Calendar 
+import { getHeroPortraitIllustration } from '../data/heroEvolutionData';
+import {
+  Swords,
+  Gift,
+  Sparkles,
+  Users,
+  Info,
+  ChevronDown,
+  ChevronUp,
+  Calendar,
+  Clock,
+  Star,
 } from 'lucide-react';
 
 interface BossChallengeProps {
@@ -25,22 +21,19 @@ interface BossChallengeProps {
   onAttackBoss?: (damage: number) => void;
 }
 
-// Obtener fecha del lunes de la semana actual (00:00:00)
 function getMondayOfCurrentWeek(): Date {
   const now = new Date();
-  const day = now.getDay(); // 0 = Domingo, 1 = Lunes, etc.
+  const day = now.getDay();
   const diff = now.getDate() - day + (day === 0 ? -6 : 1);
   const monday = new Date(now.setDate(diff));
   monday.setHours(0, 0, 0, 0);
   return monday;
 }
 
-// Obtener el día de la semana en formato amigable
 function getDayProgressInfo(): { dayName: string; dayIndex: number; totalDays: number } {
   const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const now = new Date();
   const dayIdx = now.getDay();
-  // 1 = Lunes (día 1/7), ..., 0 = Domingo (día 7/7)
   const adjustedIdx = dayIdx === 0 ? 7 : dayIdx;
   return {
     dayName: days[dayIdx],
@@ -54,7 +47,7 @@ export const BossChallenge: React.FC<BossChallengeProps> = ({
   heroes,
   logs = [],
 }) => {
-  const [showFormulaExplanation, setShowFormulaExplanation] = useState<boolean>(false);
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
   const maxHp = boss.maxHp || Math.max(250, (heroes.length || 1) * 250);
   const currentHp = Math.max(0, boss.currentHp);
@@ -63,12 +56,10 @@ export const BossChallenge: React.FC<BossChallengeProps> = ({
 
   const heroesCount = Math.max(1, heroes.length);
   const damagePerHabit = 10;
-  // Meta individual semanal: 250 HP (~25 misiones por niño, ~3.5 por día)
   const targetPerHeroHp = 250;
-  const targetPerHeroMissions = targetPerHeroHp / damagePerHabit; // 25 misiones
+  const targetPerHeroMissions = targetPerHeroHp / damagePerHabit;
   const totalMissionsNeeded = Math.round(maxHp / damagePerHabit);
 
-  // Calcular aportación de cada héroe durante la semana actual
   const monday = getMondayOfCurrentWeek();
   const dayInfo = getDayProgressInfo();
 
@@ -97,250 +88,202 @@ export const BossChallenge: React.FC<BossChallengeProps> = ({
   const totalWeeklyMissionsDone = heroContributions.reduce((acc, h) => acc + h.missionsDone, 0);
 
   return (
-    <div className="rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-purple-950/70 via-slate-900 to-indigo-950/80 border border-purple-500/30 shadow-2xl relative overflow-hidden space-y-6">
-      {/* Ambient glow decoration */}
-      <div className="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 w-48 h-48 rounded-full bg-indigo-500/10 blur-2xl pointer-events-none" />
-
-      {/* Main Boss Header */}
-      <div className="flex flex-col md:flex-row items-center gap-6 relative z-10">
-        {/* Boss Monster Graphic */}
-        <div className="relative shrink-0 flex flex-col items-center">
-          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-slate-950/80 border-2 border-purple-500/50 flex items-center justify-center shadow-lg shadow-purple-500/20 animate-float">
-            <svg viewBox="0 0 100 100" className="w-20 h-20 drop-shadow-md">
-              <circle cx="50" cy="50" r="38" fill="#4c1d95" opacity="0.4" />
-              <path
-                d="M 30 75 Q 15 50 30 30 Q 50 15 70 30 Q 85 50 70 75 Q 50 90 30 75 Z"
-                fill="#6d28d9"
-                stroke="#c084fc"
-                strokeWidth="2"
-              />
-              <polygon points="34,42 44,48 36,52" fill="#fde047" />
-              <polygon points="66,42 56,48 64,52" fill="#fde047" />
-              <circle cx="39" cy="46" r="2" fill="#0f172a" />
-              <circle cx="61" cy="46" r="2" fill="#0f172a" />
-              <path
-                d="M 38 66 L 44 60 L 50 66 L 56 60 L 62 66"
-                stroke="#f43f5e"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-              <circle cx="20" cy="30" r="3" fill="#a855f7" />
-              <circle cx="80" cy="35" r="4" fill="#a855f7" />
-              <circle cx="75" cy="78" r="3" fill="#a855f7" />
-            </svg>
+    <div className="rounded-2xl p-[3px] bg-gradient-to-b from-[#9B663B] via-[#7A4B2A] to-[#563118] border-2 border-[#4A2812] shadow-md overflow-hidden transition-all">
+      <div className="rounded-[13px] bg-[#FAF0DA] border border-[#D4B688] overflow-hidden">
+        {/* ================================================================ */}
+        {/* BARRA COMPACTA DEL GÓLEM (CERRADA POR DEFECTO)                   */}
+        {/* ================================================================ */}
+        <div className="px-3 py-2.5 flex items-center gap-3 flex-wrap sm:flex-nowrap">
+          {/* Retrato ilustrado del Gólem del Desorden */}
+          <div className="w-16 h-16 sm:w-[74px] sm:h-[70px] rounded-xl p-[2px] bg-gradient-to-b from-[#B37E44] to-[#6E401F] border-2 border-[#4A2812] shadow-sm shrink-0 overflow-hidden">
+            <img
+              src="/art/boss-golem.jpg"
+              alt={boss.name || 'Gólem del Desorden'}
+              className="w-full h-full object-cover object-top rounded-[8px]"
+            />
           </div>
-          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 mt-2 rounded-full bg-purple-500/30 text-purple-200 border border-purple-500/40">
-            Jefe Semanal Comunitario
-          </span>
+
+          {/* Info + Barra de vida segmentada */}
+          <div className="flex-1 min-w-[200px] space-y-1.5">
+            {/* Fila superior: Título + Badge + Chips derecha */}
+            <div className="flex items-start justify-between gap-2 flex-wrap">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Swords className="w-4 h-4 text-[#6B4226] shrink-0" />
+                  <h4 className="text-sm sm:text-[15px] font-black text-[#362216] leading-tight">
+                    {boss.name || 'Gólem del Desorden'}
+                  </h4>
+                  <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-gradient-to-b from-[#9B3B2B] to-[#6E2318] text-[#FFF7DF] border border-[#4A1710] shadow-xs">
+                    <Star className="w-2.5 h-2.5 fill-[#FDE047] text-[#FDE047]" />
+                    <span>Jefe Semanal</span>
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#644836] font-semibold leading-snug mt-0.5 line-clamp-1">
+                  {boss.description || 'Se alimenta de los cuartos desordenados y juguetes en el piso.'}
+                </p>
+              </div>
+
+              {/* Chips derecha: -10 HP por misión + Domingo + Ver equipo */}
+              <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                {isDefeated ? (
+                  <span className="px-2.5 py-0.5 rounded-lg text-[10.5px] font-black bg-[#DCECD5] border border-[#2E7D32] text-[#1B5E20] inline-flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-[#2E7D32]" />
+                    <span>¡Derrotado!</span>
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-0.5 rounded-lg text-[10.5px] font-black bg-gradient-to-b from-[#D2523F] to-[#B03727] border border-[#7D2216] text-[#FFFBF2] inline-flex items-center gap-1 shadow-xs whitespace-nowrap">
+                    <Swords className="w-3 h-3" />
+                    <span>-{damagePerHabit} HP por misión</span>
+                  </span>
+                )}
+
+                <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] font-extrabold bg-[#F1E4C8] border border-[#C8AE82] text-[#5C341A] whitespace-nowrap">
+                  <Clock className="w-3 h-3 text-[#7A4B2A]" />
+                  <span>{boss.deadlineDate || 'Este Domingo 20:00'}</span>
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded((prev) => !prev)}
+                  className="px-2.5 py-0.5 rounded-lg bg-[#F5EBD6] hover:bg-[#EBDCBA] border border-[#B89768] text-[#4A2812] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                >
+                  <span>{isExpanded ? 'Ocultar' : 'Ver equipo'}</span>
+                  {isExpanded ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#7A4B2A]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#7A4B2A]" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Barra de vida segmentada con escudo de corazón */}
+            <div className="flex items-center">
+              <div className="relative z-10 -mr-2.5 w-7 h-7 rounded-lg bg-gradient-to-b from-[#B37E44] to-[#6E3E1C] border-2 border-[#4A2812] flex items-center justify-center shadow-sm shrink-0">
+                <span className="text-xs leading-none">❤️</span>
+              </div>
+              <div className="relative flex-1 h-5 rounded-r-full rounded-l-md bg-[#5C341A] border-2 border-[#4A2812] overflow-hidden shadow-inner">
+                {/* Relleno cálido rojo → naranja → dorado */}
+                <div
+                  className="h-full bg-gradient-to-r from-[#C8432E] via-[#E5732B] to-[#F3A83B] transition-all duration-700 ease-out"
+                  style={{ width: `${hpPercent}%` }}
+                />
+                {/* Divisiones segmentadas sutiles estilo RPG */}
+                <div className="pointer-events-none absolute inset-0 grid grid-cols-5">
+                  <div className="border-r border-[#4A2812]/35" />
+                  <div className="border-r border-[#4A2812]/35" />
+                  <div className="border-r border-[#4A2812]/35" />
+                  <div className="border-r border-[#4A2812]/35" />
+                  <div />
+                </div>
+                {/* Texto HP centrado */}
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span className="text-[11px] font-black text-[#FFFBF2] drop-shadow-[0_1px_2px_rgba(40,18,6,0.9)] tracking-wide">
+                    {currentHp} / {maxHp} HP ({hpPercent}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Boss Info, Pacing & HP Bar */}
-        <div className="flex-1 w-full space-y-3.5 text-center md:text-left">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
-                <h3 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-                  <span>👾 {boss.name || 'Gólem del Desorden'}</span>
-                </h3>
-                <span className="text-xs text-purple-300 font-bold px-2.5 py-0.5 rounded-lg bg-purple-500/20 border border-purple-500/30">
-                  {boss.deadlineDate || 'Este Domingo 20:00'}
+        {/* ================================================================ */}
+        {/* ESTADO EXPANDIDO: EQUIPO + FÓRMULA + RECOMPENSA DEL DOMINGO      */}
+        {/* ================================================================ */}
+        {isExpanded && (
+          <div className="px-3.5 sm:px-4 pb-4 pt-3 border-t border-[#D8C39E] bg-[#F5EBD6]/75 space-y-3.5">
+            {/* Contribución del equipo */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between flex-wrap gap-2 text-[11px]">
+                <span className="font-black uppercase tracking-wider text-[#5C341A] inline-flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#7A4B2A]" />
+                  <span>Contribución del Equipo ({dayInfo.dayName} · Día {dayInfo.dayIndex}/7)</span>
                 </span>
-                <span className="text-xs text-amber-300 font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5" />
-                  {heroesCount} {heroesCount === 1 ? 'Héroe' : 'Héroes'}
+                <span className="font-bold text-[#6D4C41]">
+                  Daño semanal: <strong className="text-[#92400E]">-{totalWeeklyDamageDealt} HP</strong> ({totalWeeklyMissionsDone}/{totalMissionsNeeded} misiones)
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-1 max-w-xl">
-                {boss.description ||
-                  '¡El desorden acumulado ha cobrado vida! Para vencerlo antes del domingo, todos los héroes deben colaborar completando sus misiones diarias.'}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {heroContributions.map(({ hero, missionsDone, damageDone, progressPercent }) => {
+                  const isTargetMet = progressPercent >= 100;
+                  const portraitSrc = getHeroPortraitIllustration(hero);
+                  return (
+                    <div
+                      key={hero.id}
+                      className="p-2.5 rounded-xl bg-[#FFFBF2] border border-[#C8A97E] flex flex-col justify-between gap-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <img
+                            src={portraitSrc}
+                            alt={hero.name}
+                            className="w-7 h-7 rounded-full object-cover border border-[#8C5A2B] shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <h5 className="text-xs font-black text-[#362216] truncate">{hero.name}</h5>
+                            <span className="text-[10px] text-[#6D4C41] font-bold">
+                              {missionsDone}/{targetPerHeroMissions} misiones
+                            </span>
+                          </div>
+                        </div>
+                        <span
+                          className={`text-[10px] font-black px-1.5 py-0.5 rounded-md border shrink-0 ${
+                            isTargetMet
+                              ? 'bg-[#DCECD5] border-[#2E7D32] text-[#1B5E20]'
+                              : 'bg-[#F8EBC7] border-[#E5CC8E] text-[#8A5416]'
+                          }`}
+                        >
+                          -{damageDone} HP
+                        </span>
+                      </div>
+
+                      <div className="w-full h-2 bg-[#EFE4CE] rounded-full overflow-hidden border border-[#D4BF99]">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#2E7D32] to-[#66BB6A] transition-all duration-500"
+                          style={{ width: `${progressPercent}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Fórmula cooperativa semanal */}
+            <div className="rounded-xl bg-[#FDF8EC] border border-[#D8C39E] px-3 py-2.5 text-[11px] text-[#644836] flex items-start gap-2">
+              <Info className="w-3.5 h-3.5 text-[#8C5A2B] shrink-0 mt-0.5" />
+              <p className="leading-snug">
+                <strong className="text-[#362216]">Fórmula semanal ({maxHp} HP):</strong>{' '}
+                {heroesCount} {heroesCount === 1 ? 'héroe' : 'héroes'} × {targetPerHeroHp} HP ({targetPerHeroMissions} misiones c/u a{' '}
+                <strong className="text-[#9A2D20]">-{damagePerHabit} HP</strong> por misión aprobada).{' '}
+                <span className="inline-flex items-center gap-0.5 font-bold text-[#7A4B2A]">
+                  <Calendar className="w-3 h-3 inline" /> Meta: {boss.deadlineDate || 'Este Domingo 20:00'}
+                </span>
               </p>
             </div>
 
-            {/* Informative Status Badge */}
-            {isDefeated ? (
-              <div className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 flex items-center justify-center gap-2 shadow-sm shrink-0">
-                <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>🎉 ¡Gólem Derrotado esta semana!</span>
+            {/* Recompensa familiar del domingo */}
+            <div className="flex flex-col sm:flex-row items-center gap-2.5 bg-gradient-to-r from-[#FFF3D1] to-[#FFFBF2] border-2 border-[#D97706] rounded-xl p-3">
+              <div className="w-9 h-9 rounded-lg bg-[#FDE68A] border border-[#D97706] flex items-center justify-center shrink-0">
+                <Gift className="w-4 h-4 text-[#92400E]" />
               </div>
-            ) : (
-              <div className="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-900/50 border border-purple-500/40 text-purple-200 flex items-center justify-center gap-2 shadow-sm shrink-0">
-                <Swords className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>⚔️ -{damagePerHabit} HP por misión cumplida</span>
+              <div className="flex-1 min-w-0 text-center sm:text-left">
+                <span className="text-[9.5px] uppercase font-black text-[#B45309] tracking-wider block">
+                  {isDefeated
+                    ? '🏆 ¡Recompensa Familiar Desbloqueada!'
+                    : 'Recompensa Familiar del Domingo'}
+                </span>
+                <p className="text-xs sm:text-sm font-black text-[#362216] truncate">
+                  {boss.rewardTitle || boss.rewardDesc || 'Tarde de Cine Familiar con Palomitas y Helado'}
+                </p>
               </div>
-            )}
-          </div>
-
-          {/* Boss HP Bar */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs font-bold">
-              <span className="text-purple-300 flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-purple-400" />
-                Vida del Jefe (HP Colectivo)
-              </span>
-              <span className="text-purple-200 font-black">
-                {currentHp} / {maxHp} HP ({hpPercent}% restante)
+              <span className="text-[11px] font-black text-[#FFFBF2] px-2.5 py-1 rounded-lg bg-[#D97706] border border-[#92400E] shrink-0">
+                +{boss.rewardCoins || 40} 🪙 c/u
               </span>
             </div>
-            <div className="w-full h-4 bg-slate-950 rounded-full p-0.5 border border-purple-900/60 overflow-hidden shadow-inner">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-purple-500 via-rose-500 to-amber-500 transition-all duration-700 ease-out relative"
-                style={{ width: `${hpPercent}%` }}
-              >
-                <div className="absolute inset-0 bg-white/20 animate-pulse" />
-              </div>
-            </div>
-          </div>
-
-          {/* Weekly Pacing Status */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 pt-1">
-            <div className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-indigo-400" />
-              <span>
-                Hoy es <strong className="text-white">{dayInfo.dayName}</strong> (Día {dayInfo.dayIndex} de 7)
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Target className="w-3.5 h-3.5 text-amber-400" />
-              <span>
-                Daño familiar acumulado:{' '}
-                <strong className="text-amber-300">-{totalWeeklyDamageDealt} HP</strong> ({totalWeeklyMissionsDone} / {totalMissionsNeeded} misiones)
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Hero Weekly Contributions: "Para que todos hagan su parte" */}
-      <div className="bg-slate-950/60 border border-purple-500/20 rounded-2xl p-4 sm:p-5 space-y-3 relative z-10">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-purple-500/20 pb-3">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-purple-400" />
-            <h4 className="text-xs sm:text-sm font-black text-white uppercase tracking-wider">
-              Contribución del Equipo Esta Semana
-            </h4>
-          </div>
-          <span className="text-[11px] text-purple-300 font-bold">
-            Meta por héroe: {targetPerHeroMissions} misiones (~3.5 diarias) = {targetPerHeroHp} HP
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-          {heroContributions.map(({ hero, missionsDone, damageDone, progressPercent }) => {
-            const isTargetMet = progressPercent >= 100;
-            return (
-              <div
-                key={hero.id}
-                className="p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/25 flex flex-col justify-between gap-2.5 hover:border-purple-400/50 transition-all shadow-sm"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-sm font-black text-purple-300 shrink-0">
-                      {hero.name.charAt(0)}
-                    </div>
-                    <div className="min-w-0">
-                      <h5 className="text-xs font-black text-white truncate">{hero.name}</h5>
-                      <span className="text-[10px] text-slate-400 block truncate">{hero.title}</span>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`text-[10px] font-black px-2 py-0.5 rounded-md border shrink-0 ${
-                      isTargetMet
-                        ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                        : progressPercent >= 50
-                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                        : 'bg-purple-500/20 border-purple-500/40 text-purple-200'
-                    }`}
-                  >
-                    {isTargetMet ? '¡Meta Lista! 🏆' : progressPercent >= 50 ? '🔥 Buen paso' : '🛡️ Sumando'}
-                  </span>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between items-center text-[10px] font-bold">
-                    <span className="text-slate-300">
-                      {missionsDone} / {targetPerHeroMissions} misiones
-                    </span>
-                    <span className="text-amber-300 font-extrabold">-{damageDone} HP infligidos</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-purple-900/50">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 transition-all duration-500"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Collapsible Math & Formula Explanation */}
-      <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl overflow-hidden relative z-10">
-        <button
-          onClick={() => setShowFormulaExplanation(!showFormulaExplanation)}
-          className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 text-xs font-bold text-purple-300 hover:text-white hover:bg-purple-900/30 transition-all cursor-pointer"
-        >
-          <span className="flex items-center gap-2">
-            <Info className="w-4 h-4 text-purple-400" />
-            <span>¿Por qué se calibró a {maxHp} HP? Ver fórmula cooperativa semanal</span>
-          </span>
-          {showFormulaExplanation ? (
-            <ChevronUp className="w-4 h-4 text-purple-400" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-purple-400" />
-          )}
-        </button>
-
-        {showFormulaExplanation && (
-          <div className="p-4 pt-1 border-t border-purple-500/20 text-xs text-slate-300 space-y-2 bg-slate-950/40">
-            <p>
-              Para que el Gólem dure <strong>toda la semana (7 días)</strong> y requiera la participación de los{' '}
-              <strong className="text-white">{heroesCount} niños</strong>:
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-slate-300">
-              <li>
-                <strong>Cuota por niño:</strong> Cada héroe debe completar en promedio{' '}
-                <strong className="text-amber-300">~3.5 a 4 misiones al día</strong> (~25 misiones a la semana).
-              </li>
-              <li>
-                <strong>Daño balanceado:</strong> Cada misión positiva aprobada resta{' '}
-                <strong className="text-amber-300">10 HP</strong>. Cada niño aporta{' '}
-                <strong className="text-amber-300">250 HP de daño</strong> en 7 días.
-              </li>
-              <li>
-                <strong>Vida total del Gólem:</strong> {heroesCount} héroes × 250 HP ={' '}
-                <strong className="text-purple-300">{maxHp} HP totales</strong>.
-              </li>
-              <li>
-                <strong>Regla de oro:</strong> Si uno de los niños no colabora durante la semana, el Gólem no
-                podrá ser derrotado antes del domingo y la familia no ganará la recompensa del fin de semana.
-              </li>
-            </ul>
           </div>
         )}
-      </div>
-
-      {/* Reward Box */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-purple-950/40 border border-purple-500/30 rounded-2xl p-3.5 relative z-10">
-        <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0">
-          <Gift className="w-5 h-5 text-amber-400" />
-        </div>
-        <div className="flex-1 min-w-0 text-center sm:text-left">
-          <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider block">
-            {isDefeated ? '🏆 ¡Recompensa Familiar Desbloqueada!' : 'Recompensa Familiar al Derrotarlo el Domingo'}
-          </span>
-          <p className="text-xs sm:text-sm font-extrabold text-white truncate">
-            {boss.rewardTitle || boss.rewardDesc || 'Gran Noche de Película Familiar con Pizza y Helado'}
-          </p>
-        </div>
-        <span className="text-xs font-black text-amber-300 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/30 shrink-0">
-          +{boss.rewardCoins || 40} 🪙 a cada héroe
-        </span>
       </div>
     </div>
   );

@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Download, Share, X } from 'lucide-react';
 
@@ -33,8 +31,8 @@ function getShouldShowIosGuide(): boolean {
   const isIos =
     /iPad|iPhone|iPod/.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-  return isIos && isSafari;
+  // Support both Safari and Chrome on iOS (iOS 16.4+)
+  return isIos;
 }
 
 function getWasDismissed(): boolean {
@@ -57,7 +55,6 @@ export function PwaManager() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Register Service Worker on secure origins (HTTPS or localhost)
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker
         .register('/sw.js', { scope: '/', updateViaCache: 'none' })
@@ -116,41 +113,41 @@ export function PwaManager() {
       aria-label="Instalar aplicación HeroQuest Kids"
       className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 mb-[env(safe-area-inset-bottom)]"
     >
-      <div className="glass-panel rounded-2xl border border-amber-500/40 p-3.5 shadow-2xl flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shrink-0 shadow-md">
+      <div className="parchment-panel-strong rounded-2xl p-3.5 flex items-start gap-3 text-[#3E2723]">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#D99B43] to-[#9A5B1F] border-2 border-[#4A2812] flex items-center justify-center text-[#FFFBF2] font-black text-sm shrink-0">
           HQ
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-black text-white">Instalar HeroQuest Kids</p>
+          <p className="text-xs font-black text-[#3E2723]">Instalar HeroQuest Kids</p>
           {deferredPrompt ? (
             <>
-              <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+              <p className="text-[11px] text-[#6D4C41] mt-0.5 leading-snug">
                 Ábrela a pantalla completa como app desde el inicio de tu dispositivo.
               </p>
               <div className="mt-2.5 flex items-center gap-2">
                 <button
                   onClick={handleInstallClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs cursor-pointer shadow-md shadow-amber-500/20"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-rpg-forest font-black text-xs cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Instalar App</span>
                 </button>
                 <button
                   onClick={handleDismiss}
-                  className="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-white text-xs font-bold cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl text-[#6D4C41] hover:text-[#3E2723] text-xs font-bold cursor-pointer"
                 >
                   Ahora no
                 </button>
               </div>
             </>
           ) : (
-            <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+            <p className="text-[11px] text-[#6D4C41] mt-0.5 leading-snug">
               Toca{' '}
-              <span className="inline-flex items-center gap-0.5 font-bold text-amber-300">
+              <span className="inline-flex items-center gap-0.5 font-black text-[#8C5A2B]">
                 <Share className="w-3 h-3 inline" /> Compartir
               </span>{' '}
-              y luego <strong className="text-white">Agregar a inicio</strong> para usarla a pantalla completa.
+              y luego <strong className="text-[#3E2723]">Agregar a inicio</strong> para usarla a pantalla completa.
             </p>
           )}
         </div>
@@ -158,7 +155,7 @@ export function PwaManager() {
         <button
           onClick={handleDismiss}
           aria-label="Cerrar aviso de instalación"
-          className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer shrink-0"
+          className="p-1 rounded-lg text-[#6D4C41] hover:text-[#3E2723] hover:bg-[#EFE4CE] transition-colors cursor-pointer shrink-0"
         >
           <X className="w-4 h-4" />
         </button>

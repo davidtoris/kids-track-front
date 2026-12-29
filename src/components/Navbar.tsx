@@ -1,23 +1,20 @@
-'use client';
-
 import React from 'react';
 import { ChildHero } from '../types';
 import { sounds } from '../utils/sound';
-import { 
-  Shield, 
-  Flame, 
-  Coins, 
-  Heart, 
-  Volume2, 
-  VolumeX, 
-  UserCheck, 
-  Gamepad2, 
-  Sparkles,
-  Trophy,
-  ShoppingBag,
-  Plus
+import {
+  Flame,
+  Volume2,
+  VolumeX,
+  UserCheck,
+  Gamepad2,
+  Plus,
+  Swords,
+  Shield,
+  Store,
+  Award,
 } from 'lucide-react';
 import { getStreakMultiplier } from '../utils/storage';
+import { getHeroColorFilter, getHeroPortraitIllustration } from '../data/heroEvolutionData';
 
 interface NavbarProps {
   heroes: ChildHero[];
@@ -53,45 +50,76 @@ export const Navbar: React.FC<NavbarProps> = ({
   pendingApprovalsCount = 0,
 }) => {
   const streakInfo = getStreakMultiplier(activeHero?.currentStreak || 1);
+  const xpPercent = activeHero
+    ? Math.min(100, Math.round((activeHero.currentXp / Math.max(1, activeHero.xpToNextLevel)) * 100))
+    : 0;
 
   return (
-    <header className="sticky top-0 z-40 w-full glass-panel border-b border-slate-700/50 backdrop-blur-xl pb-2 pwa-header-safe px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto space-y-2">
-        {/* FILA 1: Identidad, Selector de Héroe y Nivel XP */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Brand & Logo */}
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-white font-black text-lg animate-pulse-glow">
-              HQ
+    <header className="sticky top-0 z-40 w-full wood-header text-[#FFFBF2]">
+      {/* ROW 1: Darker Carved Oak Upper Strip */}
+      <div className="pwa-header-safe pb-2 px-3 sm:px-6 bg-[#3D200E]/25">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+          {/* Crested Shield Brand */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="relative w-9 h-10 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 40 44" className="w-full h-full drop-shadow-[0_2px_2px_rgba(30,14,4,0.55)]">
+                <path
+                  d="M20 2 L37 8 V21 C37 32 29 39 20 42 C11 39 3 32 3 21 V8 Z"
+                  fill="url(#hqShieldGrad)"
+                  stroke="#E5B96F"
+                  strokeWidth="2.4"
+                />
+                <defs>
+                  <linearGradient id="hqShieldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#9A6030" />
+                    <stop offset="100%" stopColor="#633818" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center text-[13px] font-black text-[#FFF7E0] tracking-tight pt-0.5">
+                HQ
+              </span>
             </div>
+
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-extrabold text-base sm:text-lg tracking-tight text-white flex items-center gap-1">
-                  HeroQuest <span className="text-amber-400">Kids</span>
+                <span className="font-black text-[15px] sm:text-lg tracking-tight text-[#FFFBF2] drop-shadow-[0_1px_1px_rgba(40,18,6,0.7)]">
+                  HeroQuest <span className="text-[#F8DDA4]">Kids</span>
                 </span>
-                <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="text-[9px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full bg-[#6A4C82]/85 text-[#F6ECFF] border border-[#9E7EC0]/50">
                   RPG Hábitos
                 </span>
                 {isBackendConnected ? (
-                  <span title="Conectado a PostgreSQL (Neon DB)" className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span
+                    title="Conectado a PostgreSQL (Neon DB)"
+                    className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-[#3A6838]/90 text-[#E5F7E3] border border-[#72B06B]/60 flex items-center gap-1"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#9AE68F]" />
                     Neon DB
                   </span>
                 ) : (
-                  <span title="Modo local (sin conexión al backend)" className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span
+                    title="Modo local (sin conexión al backend)"
+                    className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-[#7A4B1A] text-[#FDE68A] border border-[#D99B43]/60 flex items-center gap-1"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F5B942]" />
                     Local
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">Aventuras, Responsabilidad y Recompensas Reales</p>
+              <p className="text-[10.5px] text-[#E9D4B4]/90 hidden sm:block leading-tight">
+                Aventuras, Responsabilidad y Recompensas Reales
+              </p>
             </div>
           </div>
 
-          {/* Hero Selector (Jorge, + Nuevo) */}
-          <div className="flex items-center gap-1.5 bg-slate-800/80 p-1 rounded-2xl border border-slate-700/70 overflow-x-auto scrollbar-none max-w-full">
+          {/* Hero Selector Pills with Illustrated Circular Portraits */}
+          <div className="flex items-center justify-start gap-1.5 overflow-x-auto scrollbar-none max-w-full py-0.5">
             {heroes.map((hero) => {
               const isActive = activeHero ? hero.id === activeHero.id : false;
+              const portraitSrc = getHeroPortraitIllustration(hero);
+              const colorFilter = getHeroColorFilter(hero.avatar?.colorScheme);
+
               return (
                 <button
                   key={hero.id}
@@ -99,76 +127,118 @@ export const Navbar: React.FC<NavbarProps> = ({
                     sounds.playCoin();
                     onSelectHero(hero.id);
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 pl-1 pr-3 py-0.5 rounded-full text-xs sm:text-[13px] font-extrabold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md shadow-amber-500/25 scale-102'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
+                      ? 'bg-[#FDF6E4] text-[#3A2314] border-2 border-[#D49746] shadow-[0_2px_0_#6B3F1A]'
+                      : 'bg-[#4C2A14]/80 hover:bg-[#5F361B] text-[#F5E4C8] border border-[#8E5D36]/60'
                   }`}
                 >
-                  <span className="text-sm">
-                    {hero.archetype === 'knight' ? '🛡️' : hero.archetype === 'monster' ? '🐉' : hero.archetype === 'wizard' ? '🧙' : '⚡'}
-                  </span>
+                  <img
+                    src={portraitSrc}
+                    alt={hero.name}
+                    className={`w-6 h-6 rounded-full object-cover shrink-0 border ${
+                      isActive ? 'border-[#A66A2C]' : 'border-[#C89B65]/70'
+                    }`}
+                    style={{ filter: colorFilter }}
+                  />
                   <span>{hero.name}</span>
-                  <span className="text-[10px] opacity-80 font-normal">Nv.{hero.level}</span>
+                  <span
+                    className={`text-[10px] font-bold ${
+                      isActive ? 'text-[#8C5A2B]' : 'text-[#D6B892]'
+                    }`}
+                  >
+                    Nv.{hero.level}
+                  </span>
                 </button>
               );
             })}
 
-            {/* Add New Hero Button */}
             <button
               onClick={() => {
                 sounds.playCoin();
                 onCreateHero();
               }}
               title="Crear un nuevo Héroe / Niño"
-              className="flex items-center gap-1 px-2 py-1 rounded-xl text-xs font-black text-indigo-300 hover:text-white bg-indigo-950/60 hover:bg-indigo-900/80 border border-indigo-500/30 transition-all hover:scale-105 cursor-pointer"
+              className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black btn-rpg-plum whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Nuevo</span>
+              <span>Nuevo</span>
             </button>
           </div>
 
-          {/* Level & XP Cyber HUD Bar */}
+          {/* Level Medallion & Leafy Vine XP Track */}
           {activeHero && (
-            <div className="hidden md:flex items-center gap-2.5 bg-slate-900/90 border border-cyan-500/40 px-3 py-1 rounded-2xl shadow-md shadow-cyan-500/10">
-              <div className="flex flex-col items-center leading-none">
-                <span className="text-[8px] uppercase font-black text-cyan-400">Nivel</span>
-                <span className="text-sm font-black text-cyan-300 mt-0.5">{activeHero.level}</span>
+            <div className="hidden md:flex items-center gap-2 shrink-0">
+              <div className="relative w-10 h-10 flex items-center justify-center">
+                <svg viewBox="0 0 44 44" className="w-full h-full drop-shadow-[0_2px_2px_rgba(30,14,4,0.55)]">
+                  <polygon
+                    points="22,2 38,10 40,26 22,42 4,26 6,10"
+                    fill="url(#lvlGold)"
+                    stroke="#5B3314"
+                    strokeWidth="2.4"
+                  />
+                  <defs>
+                    <linearGradient id="lvlGold" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#F5C76B" />
+                      <stop offset="100%" stopColor="#B87620" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                  <span className="text-[7px] font-black uppercase text-[#5C2D0A]">NV</span>
+                  <span className="text-sm font-black text-[#3A1B05]">{activeHero.level}</span>
+                </div>
               </div>
 
-              <div className="w-28 space-y-0.5">
-                <div className="flex justify-between text-[8px] font-bold text-slate-300">
-                  <span>XP</span>
-                  <span className="text-cyan-300">{activeHero.currentXp} / {activeHero.xpToNextLevel}</span>
+              <div className="w-36 relative">
+                <div className="flex justify-between text-[10px] font-extrabold text-[#F5E4C8] mb-0.5 px-0.5">
+                  <span className="text-[#F8DDA4]">XP</span>
+                  <span>
+                    {activeHero.currentXp} / {activeHero.xpToNextLevel} XP
+                  </span>
                 </div>
-                <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                  <div 
-                    className="h-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-500 rounded-full transition-all duration-500 shadow-[0_0_8px_#00f0ff]"
-                    style={{ width: `${Math.min(100, Math.round((activeHero.currentXp / activeHero.xpToNextLevel) * 100))}%` }}
+                <div className="w-full h-3 bg-[#3E210E] rounded-full overflow-hidden border border-[#2C1507] p-[2px] shadow-inner">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#579448] via-[#74B35E] to-[#98CF7A] rounded-full transition-all duration-500"
+                    style={{ width: `${Math.max(6, xpPercent)}%` }}
                   />
                 </div>
+                {/* Decorative Storybook Leafy Sprig */}
+                <svg
+                  viewBox="0 0 48 16"
+                  className="w-11 h-4 -mt-1.5 ml-1 pointer-events-none opacity-90"
+                  fill="none"
+                >
+                  <path d="M2 10 Q 18 14, 42 5" stroke="#5E8C49" strokeWidth="1.8" strokeLinecap="round" />
+                  <ellipse cx="14" cy="11" rx="4.5" ry="2.2" transform="rotate(-18 14 11)" fill="#7AB35E" stroke="#3D632E" strokeWidth="0.8" />
+                  <ellipse cx="26" cy="9" rx="4" ry="2" transform="rotate(14 26 9)" fill="#88BF6B" stroke="#3D632E" strokeWidth="0.8" />
+                  <ellipse cx="37" cy="6" rx="3.5" ry="1.8" transform="rotate(-12 37 6)" fill="#7AB35E" stroke="#3D632E" strokeWidth="0.8" />
+                </svg>
               </div>
             </div>
           )}
         </div>
+      </div>
 
-        {/* FILA 2: Botones de Navegación (Izquierda) + HUD de Juego / Stats (Derecha) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70">
-          {/* Navegación Niños (Misiones de Hoy, Armería RPG, Tienda, Medallas) */}
+      {/* ROW 2: Warm Carved Wood Navigation Bar + Stitched Seam */}
+      <div className="px-3 sm:px-6 pt-2 pb-2 border-t border-[#A77447]/45">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          {/* Navigation Pills */}
           {!isParentMode && onSelectKidsTab ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none max-w-full">
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none max-w-full py-0.5">
               <button
                 onClick={() => {
                   sounds.playCoin();
                   onSelectKidsTab('quests');
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-black text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   kidsTab === 'quests'
-                    ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md shadow-amber-500/30 scale-102'
-                    : 'bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/70'
+                    ? 'btn-rpg-amber'
+                    : 'btn-rpg-wood opacity-95 hover:opacity-100'
                 }`}
               >
-                <span>⚔️ Misiones de Hoy</span>
+                <Swords className="w-3.5 h-3.5" />
+                <span>Misiones de Hoy</span>
               </button>
 
               <button
@@ -176,13 +246,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   sounds.playCoin();
                   onSelectKidsTab('armory');
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-black text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   kidsTab === 'armory'
-                    ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30 scale-102'
-                    : 'bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/70'
+                    ? 'btn-rpg-amber'
+                    : 'btn-rpg-wood opacity-95 hover:opacity-100'
                 }`}
               >
-                <span>🛡️ Armería RPG</span>
+                <Shield className="w-3.5 h-3.5" />
+                <span>Armería RPG</span>
               </button>
 
               <button
@@ -190,9 +261,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   sounds.playPurchase();
                   onOpenStore();
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs sm:text-sm transition-all hover:scale-105 cursor-pointer shadow-sm shadow-amber-500/10 whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-black text-xs sm:text-[13px] cursor-pointer whitespace-nowrap shrink-0 btn-rpg-gold"
               >
-                <span>🏪 Tienda</span>
+                <Store className="w-3.5 h-3.5" />
+                <span>Tienda</span>
               </button>
 
               <button
@@ -200,94 +272,94 @@ export const Navbar: React.FC<NavbarProps> = ({
                   sounds.playCoin();
                   onOpenBadges();
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-300 font-bold text-xs sm:text-sm transition-all hover:scale-105 cursor-pointer shadow-sm shadow-purple-500/10 whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-black text-xs sm:text-[13px] cursor-pointer whitespace-nowrap shrink-0 btn-rpg-plum"
               >
-                <span>🏆 Medallas</span>
+                <Award className="w-3.5 h-3.5" />
+                <span>Medallas</span>
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-indigo-400" /> Modo Comandante (Padres)
+              <span className="text-xs font-extrabold text-[#F8DDA4] flex items-center gap-1.5">
+                <UserCheck className="w-4 h-4" /> Modo Comandante (Padres)
               </span>
             </div>
           )}
 
-          {/* Game HUD Status Bar (Vidas, Racha, Monedas, Sonido, Vista Padres) */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Daily Hearts / Shield */}
-            <div 
-              title="Escudo Diario: Conserva tus 3 vidas para ganar el Bono de Día Perfecto (+50 XP)"
-              className="flex items-center gap-1 bg-rose-950/40 border border-rose-500/30 px-2 py-1.5 rounded-xl"
+          {/* Right Recessed Wood HUD */}
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            {/* Hearts */}
+            <div
+              title="Escudo Diario: Conserva tus 3 vidas para ganar el Bono de Día Perfecto"
+              className="flex items-center gap-1 wood-tray px-2.5 py-1 rounded-full"
             >
               {[1, 2, 3].map((heartIndex) => {
                 const hasHeart = heartIndex <= (activeHero?.dailyHearts ?? 3);
                 return (
-                  <span 
-                    key={heartIndex} 
-                    className={`text-sm sm:text-base transition-all transform ${hasHeart ? 'animate-heart-beat' : 'opacity-25 grayscale scale-90'}`}
+                  <span
+                    key={heartIndex}
+                    className={`text-sm leading-none transition-all ${
+                      hasHeart ? 'animate-heart-beat' : 'opacity-30 grayscale'
+                    }`}
                   >
-                    {hasHeart ? '❤️' : '💔'}
+                    {hasHeart ? '❤️' : '🖤'}
                   </span>
                 );
               })}
             </div>
 
-            {/* Streak Flame */}
-            <div 
-              title={`Racha Actual: ${activeHero?.currentStreak ?? 0} días seguidos. Multiplicador: ${streakInfo.label}`}
-              className="flex items-center gap-1 bg-orange-950/40 border border-orange-500/30 px-2.5 py-1.5 rounded-xl text-orange-400 font-extrabold text-xs sm:text-sm"
+            {/* Streak */}
+            <div
+              title={`Racha Actual: ${activeHero?.currentStreak ?? 0} días. Multiplicador: ${streakInfo.label}`}
+              className="flex items-center gap-1 wood-tray px-2.5 py-1 rounded-full text-[#F6D399] font-black text-xs"
             >
-              <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500 animate-bounce" />
+              <Flame className="w-3.5 h-3.5 text-[#E8822E] fill-[#E8822E]" />
               <span>{activeHero?.currentStreak ?? 0}</span>
-              <span className="text-[10px] hidden sm:inline-block px-1 py-0.2 rounded bg-orange-500/20 text-orange-300">
-                {streakInfo.mult}x
-              </span>
+              <span className="text-[10px] text-[#E6BC7B]">{streakInfo.mult}x</span>
             </div>
 
-            {/* Gold Coins Button -> Opens Store */}
+            {/* Coins */}
             <button
               onClick={() => {
                 sounds.playPurchase();
                 onOpenStore();
               }}
               title="Ver Tienda de Recompensas"
-              className="flex items-center gap-1 bg-amber-950/40 hover:bg-amber-900/50 border border-amber-500/40 px-2.5 py-1.5 rounded-xl text-amber-300 font-extrabold text-xs sm:text-sm transition-all hover:scale-105 shadow-sm shadow-amber-500/20 cursor-pointer"
+              className="flex items-center gap-1 wood-tray hover:brightness-110 px-2.5 py-1 rounded-full text-[#F8DDA4] font-black text-xs transition-all cursor-pointer"
             >
-              <Coins className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+              <span>🪙</span>
               <span>{activeHero?.coins ?? 0}</span>
-              <span className="text-[10px] text-amber-400/80 ml-0.5">🪙</span>
             </button>
 
-            {/* Sound Toggle */}
+            {/* Circular Wood Sound Button */}
             <button
               onClick={onToggleSound}
-              title={soundEnabled ? 'Silenciar Efectos de Sonido' : 'Activar Sonidos'}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-all cursor-pointer"
+              title={soundEnabled ? 'Silenciar Sonidos' : 'Activar Sonidos'}
+              className="w-8 h-8 rounded-full btn-rpg-wood flex items-center justify-center cursor-pointer"
             >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-500" />}
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 text-[#FFF4D6]" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-[#D8B994]" />
+              )}
             </button>
 
-            {/* Mode Switcher: Kids View vs Parents View */}
+            {/* Vista Padres */}
             <button
               onClick={onToggleParentMode}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                isParentMode
-                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/30'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
-              }`}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black btn-rpg-plum cursor-pointer whitespace-nowrap"
             >
               {isParentMode ? (
                 <>
-                  <Gamepad2 className="w-3.5 h-3.5 text-amber-300" />
+                  <Gamepad2 className="w-3.5 h-3.5 text-[#F8DDA4]" />
                   <span>Volver a Niños</span>
                 </>
               ) : (
                 <>
-                  <UserCheck className="w-3.5 h-3.5 text-indigo-400" />
+                  <UserCheck className="w-3.5 h-3.5 text-[#E9D5FF]" />
                   <span>Vista Padres</span>
                   {pendingApprovalsCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black animate-pulse shadow-sm shadow-amber-500/40">
+                    <span className="px-1.5 py-0.2 rounded-full bg-[#E2A246] text-[#3A2314] text-[10px] font-black border border-[#6E4010]">
                       {pendingApprovalsCount}
                     </span>
                   )}
@@ -297,6 +369,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Fine Stitched Leather/Wood Bottom Seam */}
+      <div className="wood-stitch-seam mx-3 mb-1 opacity-70" />
     </header>
   );
 };

@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChildHero } from '../types';
 import { useAppContext } from '../context/AppContext';
 import { Navbar } from '../components/Navbar';
-import { WorldPathMap } from '../components/WorldPathMap';
+import { WorldPathMap, MapNodeAction } from '../components/WorldPathMap';
 import { AvatarArmory } from '../components/AvatarArmory';
+import { HeroTraitsEditor } from '../components/HeroTraitsEditor';
 import { QuestList } from '../components/QuestList';
 import { BossChallenge } from '../components/BossChallenge';
 import { RewardsStoreModal } from '../components/RewardsStoreModal';
 import { BadgesModal } from '../components/BadgesModal';
 import { PinModal } from '../components/PinModal';
-import { AvatarCustomizerModal } from '../components/AvatarCustomizerModal';
 import { UserPlus, Sparkles, Shield } from 'lucide-react';
 import { sounds } from '../utils/sound';
 
@@ -32,25 +32,28 @@ export default function KidsAdventurePage() {
     handleClaimPerfectDayBonus,
   } = useAppContext();
 
-  // Navigation & Modals
-  const [kidsTab, setKidsTab] = useState<'quests' | 'armory'>('quests');
+  const [kidsTab, setKidsTab] = useState<'quests' | 'armory' | 'editor'>('quests');
   const [isStoreOpen, setIsStoreOpen] = useState<boolean>(false);
   const [isBadgesOpen, setIsBadgesOpen] = useState<boolean>(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState<boolean>(false);
 
-  // Avatar Customizer
-  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState<boolean>(false);
-  const [avatarModalMode, setAvatarModalMode] = useState<'create' | 'edit'>('create');
+  const [editorMode, setEditorMode] = useState<'create' | 'edit'>('edit');
   const [heroBeingEdited, setHeroBeingEdited] = useState<ChildHero | null>(null);
+
+  const [questCategory, setQuestCategory] = useState<string>('all');
+  const [highlightedHabitId, setHighlightedHabitId] = useState<string | null>(null);
+  const [mapContextLabel, setMapContextLabel] = useState<string | null>(null);
+  const questColumnRef = useRef<HTMLDivElement>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   if (!state) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-slate-950 text-white">
+      <div className="min-h-dvh flex items-center justify-center bg-[#EFE4CE] text-[#3E2723]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500 animate-spin flex items-center justify-center text-amber-400 font-black">
+          <div className="w-12 h-12 rounded-2xl bg-[#7A4B2A] border-2 border-[#4A2812] animate-bounce flex items-center justify-center text-[#FDE68A] font-black shadow-md">
             HQ
           </div>
-          <p className="text-sm font-bold text-slate-400">Cargando HeroQuest Kids...</p>
+          <p className="text-sm font-extrabold text-[#5C341A]">Cargando HeroQuest Kids...</p>
         </div>
       </div>
     );
@@ -69,14 +72,72 @@ export default function KidsAdventurePage() {
 
   const handleOpenCreateHero = () => {
     setHeroBeingEdited(null);
-    setAvatarModalMode('create');
-    setIsAvatarModalOpen(true);
+    setEditorMode('create');
+    setKidsTab('editor');
   };
 
-  const handleOpenEditHero = () => {
-    setHeroBeingEdited(activeHero || null);
-    setAvatarModalMode('edit');
-    setIsAvatarModalOpen(true);
+  const handleOpenEditHero = (targetHero?: ChildHero) => {
+    setHeroBeingEdited(targetHero || activeHero || null);
+    setEditorMode('edit');
+    setKidsTab('editor');
+  };
+
+  const focusQuestSection = (category: string, contextLabel: string | null) => {
+    setKidsTab('quests');
+
+    const positiveHabits = state.habits.filter((h) => h.type === 'positive');
+    const matchingHabits =
+      category === 'all'
+        ? positiveHabits
+        : positiveHabits.filter((h) => h.category === category);
+
+    // Si la categoría no tiene misiones configuradas, mostrar todas
+    const effectiveCategory = matchingHabits.length > 0 ? category : 'all';
+    const pool = matchingHabits.length > 0 ? matchingHabits : positiveHabits;
+
+    setQuestCategory(effectiveCategory);
+    setMapContextLabel(contextLabel);
+
+    const today = new Date().toISOString().split('T')[0];
+    const heroLogsToday = state.logs.filter(
+      (l) =>
+        l.childId === activeHero?.id &&
+        l.actionType === 'positive_habit' &&
+        l.timestamp.startsWith(today)
+    );
+    const nextPending =
+      pool.find((h) => !heroLogsToday.some((l) => l.habitId === h.id)) || pool[0];
+
+    if (highlightTimerRef.current) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+
+    if (nextPending) {
+      setHighlightedHabitId(nextPending.id);
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightedHabitId(null);
+      }, 2500);
+    }
+
+    window.requestAnimationFrame(() => {
+      const targetCard = nextPending
+        ? document.getElementById(`quest-card-${nextPending.id}`)
+        : null;
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (questColumnRef.current) {
+        questColumnRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  };
+
+  const handlePlayCurrentQuest = () => {
+    sounds.playCoin();
+    focusQuestSection('all', null);
+  };
+
+  const handlePlayMapNode = (node: MapNodeAction) => {
+    focusQuestSection(node.category, `${node.title} (Nv. ${node.level})`);
   };
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -112,13 +173,26 @@ export default function KidsAdventurePage() {
     (l) => l.actionType === 'positive_habit' && l.parentApproved === false
   ).length;
 
+  const isQuestsView = Boolean(activeHero) && kidsTab === 'quests';
+  const navbarTab: 'quests' | 'armory' = kidsTab === 'quests' ? 'quests' : 'armory';
+
   return (
-    <div className="min-h-dvh flex flex-col bg-slate-950 text-slate-100">
-      {/* Top Game HUD Bar with Navigation */}
+    <div
+      className={`min-h-dvh flex flex-col text-[#362216] ${
+        isQuestsView ? 'lg:h-dvh lg:overflow-hidden' : ''
+      }`}
+    >
+      {/* Carved Wood Top Header */}
       <Navbar
         heroes={state.heroes}
         activeHero={activeHero}
-        onSelectHero={handleSelectHero}
+        onSelectHero={(id) => {
+          handleSelectHero(id);
+          if (kidsTab === 'editor' && editorMode === 'edit') {
+            const nextHero = state.heroes.find((h) => h.id === id) || null;
+            setHeroBeingEdited(nextHero);
+          }
+        }}
         isParentMode={false}
         onToggleParentMode={handleToggleParentMode}
         soundEnabled={state.soundEnabled}
@@ -127,145 +201,163 @@ export default function KidsAdventurePage() {
         onOpenBadges={() => setIsBadgesOpen(true)}
         onCreateHero={handleOpenCreateHero}
         isBackendConnected={isBackendConnected}
-        kidsTab={kidsTab}
-        onSelectKidsTab={setKidsTab}
+        kidsTab={navbarTab}
+        onSelectKidsTab={(tab) => setKidsTab(tab)}
         pendingApprovalsCount={pendingApprovalsCount}
       />
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 pwa-bottom-safe space-y-6">
-        {/* Level Up Celebration Toast */}
-        {levelUpCelebration && (
-          <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 text-white shadow-2xl flex items-center justify-between animate-in zoom-in-95 duration-300">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
-                ⭐
-              </div>
-              <div>
-                <h3 className="text-xl font-black">
-                  ¡SUBIDA DE NIVEL ÉPICA! 🎉
-                </h3>
-                <p className="text-xs sm:text-sm text-white/90">
-                  {levelUpCelebration.heroName} ha alcanzado el <strong>Nivel {levelUpCelebration.newLevel}</strong>. ¡Revisa sus nuevas recompensas!
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setLevelUpCelebration(null)}
-              className="px-4 py-2 rounded-xl bg-slate-950/40 hover:bg-slate-950/60 font-black text-xs cursor-pointer"
-            >
-              ¡Genial!
-            </button>
-          </div>
-        )}
-
-        {!activeHero ? (
-          /* Onboarding when 0 heroes exist */
-          <div className="max-w-2xl mx-auto my-10 p-8 sm:p-12 rounded-3xl bg-slate-900/90 border-2 border-indigo-500/40 text-center space-y-6 shadow-2xl backdrop-blur-xl animate-in zoom-in-95 duration-300">
-            <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center text-4xl shadow-lg shadow-indigo-500/30 animate-bounce">
-              🚀
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-black text-white">¡Comencemos la Aventura!</h2>
-              <p className="text-sm text-slate-300 max-w-md mx-auto">
-                Aún no tienes ningún héroe registrado. Da de alta a tu primer héroe familiar para comenzar a ganar XP, monedas y equipamiento con sus hábitos diarios.
-              </p>
-            </div>
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                onClick={handleOpenCreateHero}
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:opacity-95 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/30 transition-all hover:scale-105 cursor-pointer"
-              >
-                <UserPlus className="w-5 h-5" />
-                <span>✨ Dar de Alta a Mi Primer Niño/Héroe</span>
-              </button>
-              <button
-                onClick={handleToggleParentMode}
-                className="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-indigo-300 hover:text-white font-extrabold text-xs flex items-center justify-center gap-2 border border-slate-700 cursor-pointer"
-              >
-                <Shield className="w-4 h-4" />
-                <span>Acceder a Zona Padres</span>
-              </button>
-            </div>
-          </div>
+      {/* Main Parchment Scroll Workspace */}
+      <main
+        className={`flex-1 max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 lg:p-5 ${
+          isQuestsView ? 'lg:min-h-0 lg:flex lg:flex-col lg:pb-4' : 'pwa-bottom-safe'
+        }`}
+      >
+        {kidsTab === 'editor' ? (
+          <HeroTraitsEditor
+            key={`${editorMode}-${heroBeingEdited?.id || 'new'}`}
+            mode={editorMode}
+            heroToEdit={editorMode === 'edit' ? heroBeingEdited || activeHero : null}
+            onBack={() => setKidsTab(activeHero ? 'armory' : 'quests')}
+            onSave={(data) => {
+              handleSaveHero(
+                data,
+                editorMode === 'edit',
+                editorMode === 'edit' ? (heroBeingEdited?.id || activeHero?.id) : undefined
+              );
+              setKidsTab('armory');
+            }}
+          />
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Column: S-Curve Path Map */}
-            <div className="lg:col-span-5 xl:col-span-5 order-2 lg:order-1">
-              <WorldPathMap
+          <div
+            className={`parchment-page-frame rounded-2xl p-3 sm:p-4 lg:p-5 bg-[#F6ECDA]/55 relative ${
+              isQuestsView ? 'flex-1 min-h-0 flex flex-col gap-4' : 'space-y-6'
+            }`}
+          >
+            {/* Level Up Celebration Banner */}
+            {levelUpCelebration && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#D97706] via-[#E59824] to-[#B45309] border-2 border-[#78350F] text-[#FFFBF2] shadow-lg flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FFFBF2]/20 border border-[#FFFBF2]/40 flex items-center justify-center text-2xl shrink-0">
+                    ⭐
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-black">¡SUBIDA DE NIVEL ÉPICA! 🎉</h3>
+                    <p className="text-xs sm:text-sm text-[#FFF7E0]">
+                      {levelUpCelebration.heroName} ha alcanzado el{' '}
+                      <strong>Nivel {levelUpCelebration.newLevel}</strong>. ¡Revisa sus nuevos accesorios y equipo en la Armería!
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setLevelUpCelebration(null)}
+                  className="px-4 py-2 rounded-xl bg-[#5C341A] hover:bg-[#4A2812] text-[#FFFBF2] font-black text-xs cursor-pointer shrink-0"
+                >
+                  ¡Genial!
+                </button>
+              </div>
+            )}
+
+            {!activeHero ? (
+              /* Onboarding Scroll */
+              <div className="max-w-2xl mx-auto my-8 p-8 sm:p-10 rounded-3xl parchment-panel-strong text-center space-y-5">
+                <div className="w-20 h-20 mx-auto rounded-2xl wood-frame flex items-center justify-center text-4xl">
+                  🛡️
+                </div>
+                <div className="space-y-2">
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#3E2723]">
+                    ¡Comencemos la Aventura!
+                  </h2>
+                  <p className="text-sm text-[#6D4C41] max-w-md mx-auto">
+                    Aún no tienes ningún héroe registrado. Crea tu primer héroe familiar para empezar a ganar XP, oro y equipo medieval.
+                  </p>
+                </div>
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <button
+                    onClick={handleOpenCreateHero}
+                    className="px-6 py-3 rounded-xl btn-rpg-forest font-black text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <UserPlus className="w-5 h-5" />
+                    <span>Dar de Alta a Mi Primer Héroe</span>
+                  </button>
+                  <button
+                    onClick={handleToggleParentMode}
+                    className="px-5 py-3 rounded-xl btn-rpg-plum font-black text-xs flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Shield className="w-4 h-4" />
+                    <span>Acceder a Zona Padres</span>
+                  </button>
+                </div>
+              </div>
+            ) : kidsTab === 'armory' ? (
+              /* FULL-WIDTH 5-HERO GALLERY + EVOLUTION ROADMAP + EQUIPMENT BAR */
+              <AvatarArmory
                 hero={activeHero}
-                onPlayCurrentQuest={() => setKidsTab('quests')}
+                heroes={state.heroes}
+                onSelectHero={handleSelectHero}
+                onCreateHero={handleOpenCreateHero}
+                onUpdateEquipment={handleUpdateEquipment}
+                onOpenCustomizer={handleOpenEditHero}
               />
-            </div>
-
-            {/* Right Column: Quests & Armory */}
-            <div className="lg:col-span-7 xl:col-span-7 order-1 lg:order-2 space-y-6">
-              {kidsTab === 'armory' ? (
-                <div className="space-y-6">
-                  <AvatarArmory
+            ) : (
+              /* FULL-HEIGHT ILLUSTRATED MAP + SCROLLABLE QUEST BOARD */
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch flex-1 min-h-0">
+                <div className="lg:col-span-5 xl:col-span-5 order-2 lg:order-1 lg:h-full min-h-0 flex flex-col">
+                  <WorldPathMap
                     hero={activeHero}
-                    onUpdateEquipment={handleUpdateEquipment}
-                    onOpenCustomizer={handleOpenEditHero}
-                  />
-
-                  <BossChallenge
-                    boss={state.bossChallenge}
-                    heroes={state.heroes}
-                    logs={state.logs}
-                    onAttackBoss={handleAttackBoss}
+                    onPlayCurrentQuest={handlePlayCurrentQuest}
+                    onPlayNode={handlePlayMapNode}
+                    onOpenArmory={() => setKidsTab('armory')}
                   />
                 </div>
-              ) : (
-                <div className="space-y-6">
-                  {/* Daily Quests Board */}
+
+                <div
+                  ref={questColumnRef}
+                  className="lg:col-span-7 xl:col-span-7 order-1 lg:order-2 lg:h-full min-h-0 flex flex-col"
+                >
                   <QuestList
                     habits={state.habits}
                     activeHero={activeHero}
                     logs={state.logs}
                     onCompleteQuest={handleCompleteQuest}
-                  />
-
-                  {/* Perfect Day Bonus Banner */}
-                  {qualifiesForPerfectDayBonus && (
-                    <div className="p-4 rounded-3xl glass-panel-gold border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in duration-300">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-amber-500/20 flex items-center justify-center text-amber-300 text-xl shrink-0">
-                          👑
+                    selectedCategory={questCategory}
+                    onSelectCategory={setQuestCategory}
+                    highlightedHabitId={highlightedHabitId}
+                    contextBannerLabel={mapContextLabel}
+                    onClearContextBanner={() => setMapContextLabel(null)}
+                    bossBanner={
+                      <BossChallenge
+                        boss={state.bossChallenge}
+                        heroes={state.heroes}
+                        logs={state.logs}
+                        onAttackBoss={handleAttackBoss}
+                      />
+                    }
+                    perfectDayClaimAction={
+                      qualifiesForPerfectDayBonus ? (
+                        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1">
+                          <span className="text-xs font-bold text-[#92400E]">
+                            ¡Escudo intacto! Ya puedes reclamar tu Bono de Día Perfecto.
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleClaimPerfectDayBonus}
+                            className="px-3.5 py-1.5 rounded-xl btn-rpg-amber font-black text-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>Reclamar +50 XP & +3 🪙</span>
+                          </button>
                         </div>
-                        <div>
-                          <h4 className="text-sm font-black text-amber-300">
-                            ¡Escudo Intacto! Calificas para el Bono de Día Perfecto
-                          </h4>
-                          <p className="text-xs text-slate-300">
-                            ¡Completaste todas tus actividades de hoy con tus 3 vidas completas!
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={handleClaimPerfectDayBonus}
-                        className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/30 cursor-pointer shrink-0"
-                      >
-                        <Sparkles className="w-4 h-4 fill-slate-950" />
-                        <span>Reclamar +50 XP & +3 🪙</span>
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Boss Challenge preview */}
-                  <BossChallenge
-                    boss={state.bossChallenge}
-                    heroes={state.heroes}
-                    logs={state.logs}
-                    onAttackBoss={handleAttackBoss}
+                      ) : undefined
+                    }
                   />
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </main>
 
-      {/* Rewards Store Modal */}
+      {/* Modals */}
       {activeHero && (
         <>
           <RewardsStoreModal
@@ -277,7 +369,6 @@ export default function KidsAdventurePage() {
             onRedeemReward={handleRedeemReward}
           />
 
-          {/* Badges Modal */}
           <BadgesModal
             isOpen={isBadgesOpen}
             onClose={() => setIsBadgesOpen(false)}
@@ -287,21 +378,11 @@ export default function KidsAdventurePage() {
         </>
       )}
 
-      {/* Parent PIN Security Gate -> Redirects to /padres on success */}
       <PinModal
         isOpen={isPinModalOpen}
         onClose={() => setIsPinModalOpen(false)}
         correctPin={state.parentPin || '1234'}
         onSuccess={handlePinSuccess}
-      />
-
-      {/* Avatar Creator & Customizer Modal */}
-      <AvatarCustomizerModal
-        isOpen={isAvatarModalOpen}
-        mode={avatarModalMode}
-        heroToEdit={heroBeingEdited}
-        onClose={() => setIsAvatarModalOpen(false)}
-        onSave={(data) => handleSaveHero(data, avatarModalMode === 'edit', heroBeingEdited?.id)}
       />
     </div>
   );

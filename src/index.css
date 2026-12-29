@@ -1,73 +1,80 @@
 @import "tailwindcss";
 
 :root {
-  --background: #090d16;
-  --foreground: #f8fafc;
-  
-  /* HeroQuest Kids Palette */
-  --color-xp: #10b981;
-  --color-coin: #fbbf24;
-  --color-heart: #f43f5e;
-  --color-mana: #8b5cf6;
-  --color-streak: #f97316;
+  /* HeroQuest Kids — Hand-Painted Storybook Parchment & Carved Wood */
+  --background: #EFE4CE;
+  --foreground: #3A2518;
+
+  --wood-dark: #542F16;
+  --wood-main: #7A4B2A;
+  --wood-light: #9A643A;
+  --wood-border: #43230F;
+
+  --parchment-bg: #EFE4CE;
+  --parchment-card: #FDF8EC;
+  --parchment-soft: #F5EBD6;
+  --parchment-border: #D2BC95;
+  --parchment-border-strong: #8C5A2B;
+
+  --ink-primary: #362216;
+  --ink-secondary: #5E4331;
+  --ink-muted: #846752;
+
+  --action-forest: #3E773B;
+  --action-forest-dark: #285226;
+  --action-amber: #CE852B;
+  --action-amber-dark: #8C5313;
+  --action-terracotta: #BF563E;
+  --action-royal: #76549E;
+  --action-slate: #3C6997;
 }
 
 html {
-  background-color: var(--background);
+  background-color: #6B3F21;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: var(--parchment-bg);
+  color: var(--ink-primary);
+  font-family: 'Trebuchet MS', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   min-height: 100dvh;
   overflow-x: hidden;
   overscroll-behavior-y: none;
-  background-image: 
-    radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.10) 0%, transparent 40%),
-    radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.6) 0%, transparent 100%);
+  background-image: url('/art/parchment-bg.jpg');
+  background-size: cover;
+  background-position: center top;
   background-attachment: fixed;
 }
 
-/* Custom scrollbars */
+/* Custom warm wood scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(140, 90, 43, 0.12);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.5);
+  background: rgba(122, 75, 42, 0.45);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.8);
+  background: rgba(122, 75, 42, 0.72);
 }
 
-/* Game animations */
+/* Storybook Animations */
 @keyframes float {
   0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px) rotate(1deg);
-  }
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(251, 191, 36, 0.25);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(251, 191, 36, 0.55);
+    transform: translateY(-4px);
   }
 }
 
@@ -76,59 +83,208 @@ body {
     transform: scale(1);
   }
   25% {
-    transform: scale(1.15);
+    transform: scale(1.1);
   }
-  40% {
+  50% {
     transform: scale(0.98);
   }
-  60% {
-    transform: scale(1.08);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
+  70% {
+    transform: scale(1.05);
   }
 }
 
 .animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 2.5s infinite ease-in-out;
+  animation: float 4.2s ease-in-out infinite;
 }
 
 .animate-heart-beat {
-  animation: heartBeat 1.8s infinite ease-in-out;
+  animation: heartBeat 2.2s infinite ease-in-out;
 }
 
-.shimmer-text {
-  background: linear-gradient(90deg, #fde68a 0%, #ffffff 50%, #f59e0b 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 3s infinite linear;
+/* ======================================================== */
+/* CARVED WOOD & ILLUSTRATED PARCHMENT SURFACES             */
+/* ======================================================== */
+
+.wood-header {
+  background-image:
+    linear-gradient(180deg, rgba(66, 35, 14, 0.48) 0%, rgba(105, 62, 32, 0.28) 48%, rgba(126, 77, 42, 0.25) 52%, rgba(72, 38, 16, 0.42) 100%),
+    url('/art/wood-header-tex.jpg');
+  background-size: cover;
+  background-position: center;
+  border-bottom: 3px solid #4A2812;
+  box-shadow:
+    inset 0 -2px 0 rgba(235, 198, 149, 0.22),
+    0 5px 14px rgba(54, 30, 14, 0.3);
 }
 
-/* Glass card */
+.wood-stitch-seam {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(240, 206, 158, 0.45) 0px,
+    rgba(240, 206, 158, 0.45) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  height: 1.5px;
+}
+
+.wood-tray {
+  background: linear-gradient(180deg, rgba(64, 34, 15, 0.85) 0%, rgba(86, 48, 22, 0.85) 100%);
+  border: 1.5px solid #41210D;
+  box-shadow:
+    inset 0 2px 4px rgba(28, 13, 4, 0.45),
+    0 1px 0 rgba(255, 228, 188, 0.16);
+}
+
+.wood-frame {
+  background-image:
+    linear-gradient(145deg, rgba(138, 86, 48, 0.45) 0%, rgba(92, 52, 26, 0.65) 100%),
+    url('/art/wood-header-tex.jpg');
+  background-size: cover;
+  border: 3px solid #4A2812;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 228, 185, 0.35),
+    0 10px 24px rgba(62, 39, 35, 0.24);
+}
+
+/* Delicate Vintage Parchment Page Frame */
+.parchment-page-frame {
+  border: 1.5px solid rgba(164, 127, 84, 0.45);
+  box-shadow: inset 0 0 0 4px rgba(255, 251, 242, 0.28), inset 0 0 0 5px rgba(164, 127, 84, 0.28);
+}
+
+/* Soft Storybook Quest & Content Cards (Image 1 fidelity) */
+.parchment-panel {
+  background-color: rgba(253, 248, 236, 0.94);
+  border: 1.5px solid #D3BE97;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 8px rgba(88, 56, 28, 0.08);
+}
+
+.parchment-panel-strong {
+  background-color: #FDF8EC;
+  border: 2px solid #966538;
+  box-shadow:
+    0 3px 0 #82542A,
+    0 8px 18px rgba(74, 40, 18, 0.14);
+}
+
+.parchment-inset {
+  background-color: #F4E9D2;
+  border: 1.5px solid #D4BC96;
+  box-shadow: inset 0 1px 3px rgba(122, 75, 42, 0.08);
+}
+
+/* Tactile Matte Storybook RPG Buttons */
+.btn-rpg-amber {
+  background: linear-gradient(180deg, #E2A246 0%, #C67C23 100%);
+  color: #FFFBF2;
+  border: 1.5px solid #8A5112;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 206, 0.55),
+    0 2.5px 0 #75420D;
+  text-shadow: 0 1px 1px rgba(84, 40, 8, 0.45);
+}
+
+.btn-rpg-amber:hover {
+  filter: brightness(1.05);
+}
+
+.btn-rpg-amber:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #75420D;
+}
+
+.btn-rpg-forest {
+  background: linear-gradient(180deg, #548E4D 0%, #3C6E37 100%);
+  color: #FFFBF2;
+  border: 1.5px solid #264A23;
+  box-shadow:
+    inset 0 1px 0 rgba(217, 249, 214, 0.4),
+    0 2.5px 0 #1F3F1C;
+  text-shadow: 0 1px 1px rgba(18, 46, 16, 0.45);
+}
+
+.btn-rpg-forest:hover {
+  filter: brightness(1.06);
+}
+
+.btn-rpg-forest:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #1F3F1C;
+}
+
+.btn-rpg-wood {
+  background: linear-gradient(180deg, #A96E40 0%, #834F29 100%);
+  color: #FFFBF2;
+  border: 1.5px solid #4E2B13;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 198, 0.32),
+    0 2.5px 0 #4A2812;
+  text-shadow: 0 1px 1px rgba(50, 24, 8, 0.5);
+}
+
+.btn-rpg-wood:hover {
+  filter: brightness(1.07);
+}
+
+.btn-rpg-wood:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #4A2812;
+}
+
+.btn-rpg-gold {
+  background: linear-gradient(180deg, #DFAC42 0%, #BD8620 100%);
+  color: #FFFBF2;
+  border: 1.5px solid #7E5510;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 214, 0.55),
+    0 2.5px 0 #6D480C;
+  text-shadow: 0 1px 1px rgba(82, 50, 8, 0.45);
+}
+
+.btn-rpg-gold:hover {
+  filter: brightness(1.06);
+}
+
+.btn-rpg-gold:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #6D480C;
+}
+
+.btn-rpg-plum {
+  background: linear-gradient(180deg, #8A67B3 0%, #6B4A94 100%);
+  color: #FFFBF2;
+  border: 1.5px solid #462D6C;
+  box-shadow:
+    inset 0 1px 0 rgba(237, 233, 254, 0.32),
+    0 2.5px 0 #3A245B;
+  text-shadow: 0 1px 1px rgba(35, 18, 58, 0.45);
+}
+
+.btn-rpg-plum:hover {
+  filter: brightness(1.07);
+}
+
+.btn-rpg-plum:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #3A245B;
+}
+
+/* Backwards-compatible aliases */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  background-color: #FDF8EC;
+  border: 1.5px solid #D3BE97;
+  box-shadow: 0 3px 10px rgba(88, 56, 28, 0.09);
 }
 
 .glass-panel-gold {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 42, 0.85));
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.15);
+  background: linear-gradient(135deg, #FFF7E0 0%, #FDF8EC 100%);
+  border: 2px solid #CE852B;
+  box-shadow:
+    0 2.5px 0 #A06218,
+    0 6px 14px rgba(180, 108, 24, 0.14);
 }
 
 /* Mobile & PWA Utilities */
@@ -142,9 +298,87 @@ body {
 }
 
 .pwa-header-safe {
-  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  padding-top: calc(0.45rem + env(safe-area-inset-top));
 }
 
 .pwa-bottom-safe {
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+/* ======================================================== */
+/* SCOPED PARCHMENT THEME FOR PARENT CONTROL SUB-PANELS     */
+/* ======================================================== */
+.parchment-parent-scope [class*="bg-slate-950"],
+.parchment-parent-scope [class*="bg-slate-900"] {
+  background-color: #FDF8EC !important;
+  background-image: none !important;
+}
+
+.parchment-parent-scope [class*="bg-slate-800"],
+.parchment-parent-scope [class*="bg-slate-700"] {
+  background-color: #EFE4CE !important;
+}
+
+.parchment-parent-scope [class*="bg-indigo-950"],
+.parchment-parent-scope [class*="bg-purple-950"] {
+  background-color: #F3ECFA !important;
+}
+
+.parchment-parent-scope [class*="bg-emerald-950"] {
+  background-color: #EAF5EA !important;
+}
+
+.parchment-parent-scope [class*="bg-amber-950"] {
+  background-color: #FDF3DC !important;
+}
+
+.parchment-parent-scope [class*="bg-rose-950"] {
+  background-color: #FBE6E3 !important;
+}
+
+.parchment-parent-scope [class*="border-slate-800"],
+.parchment-parent-scope [class*="border-slate-700"] {
+  border-color: #D2BC95 !important;
+}
+
+.parchment-parent-scope .text-white:not(button[class*="bg-indigo-600"]):not(button[class*="bg-emerald-600"]):not(button[class*="bg-emerald-500"]):not(button[class*="bg-rose-600"]):not(button[class*="bg-rose-500"]):not(button[class*="bg-amber-600"]):not(button[class*="bg-purple-600"]):not(button[class*="bg-gradient-to-r"]):not(button[class*="btn-rpg-"]):not([class*="bg-indigo-600"] *):not([class*="bg-emerald-600"] *):not([class*="bg-rose-600"] *):not([class*="bg-purple-600"] *):not([class*="bg-gradient-to-r"] *):not([class*="btn-rpg-"] *) {
+  color: #362216 !important;
+}
+
+.parchment-parent-scope .text-slate-200,
+.parchment-parent-scope .text-slate-300 {
+  color: #542F16 !important;
+}
+
+.parchment-parent-scope .text-slate-400,
+.parchment-parent-scope .text-slate-500 {
+  color: #5E4331 !important;
+}
+
+.parchment-parent-scope .text-amber-300,
+.parchment-parent-scope .text-amber-200 {
+  color: #9A5B14 !important;
+}
+
+.parchment-parent-scope .text-emerald-300,
+.parchment-parent-scope .text-emerald-200 {
+  color: #2E6A32 !important;
+}
+
+.parchment-parent-scope .text-indigo-300,
+.parchment-parent-scope .text-purple-300 {
+  color: #5B3A8A !important;
+}
+
+.parchment-parent-scope .text-rose-300,
+.parchment-parent-scope .text-rose-200 {
+  color: #B91C1C !important;
+}
+
+.parchment-parent-scope input,
+.parchment-parent-scope select,
+.parchment-parent-scope textarea {
+  background-color: #FDF8EC !important;
+  color: #362216 !important;
+  border-color: #D2BC95 !important;
 }

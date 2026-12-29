@@ -1,30 +1,32 @@
-'use client';
-
 import React, { useState } from 'react';
-import { ChildHero, HabitRule, TransactionLog } from '../types';
+import { ChildHero, HabitRule } from '../types';
 import { sounds } from '../utils/sound';
 import { triggerConfetti } from '../utils/confetti';
 import { calculateEffectiveCoins } from '../utils/storage';
-import { 
-  Zap, 
-  HeartCrack, 
-  Sparkles, 
-  Check, 
-  PlusCircle, 
-  ShieldAlert, 
-  Send,
-  BookOpen,
-  Utensils,
-  Smile,
-  ShieldCheck,
-  Feather
+import { getHeroPortraitIllustration } from '../data/heroEvolutionData';
+import { getCategoryLabel, HABIT_CATEGORY_OPTIONS } from '../utils/categoryLabels';
+import {
+  Zap,
+  HeartCrack,
+  Sparkles,
+  Check,
+  PlusCircle,
+  Search,
+  RotateCcw,
 } from 'lucide-react';
 
 interface ParentOneTapLoggerProps {
   heroes: ChildHero[];
   habits: HabitRule[];
   onLogHabit: (childId: string, habit: HabitRule, customNote?: string) => void;
-  onLogCustom: (childId: string, title: string, xpDelta: number, coinDelta: number, heartDelta: number, note?: string) => void;
+  onLogCustom: (
+    childId: string,
+    title: string,
+    xpDelta: number,
+    coinDelta: number,
+    heartDelta: number,
+    note?: string
+  ) => void;
 }
 
 export const ParentOneTapLogger: React.FC<ParentOneTapLoggerProps> = ({
@@ -34,9 +36,11 @@ export const ParentOneTapLogger: React.FC<ParentOneTapLoggerProps> = ({
   onLogCustom,
 }) => {
   const [selectedChildId, setSelectedChildId] = useState<string>(heroes[0]?.id || '');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Custom log inputs
+  // Modal de evento personalizado
   const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
   const [customTitle, setCustomTitle] = useState<string>('');
   const [customXp, setCustomXp] = useState<number>(30);
@@ -45,9 +49,28 @@ export const ParentOneTapLogger: React.FC<ParentOneTapLoggerProps> = ({
   const [customNote, setCustomNote] = useState<string>('');
 
   const selectedHero = heroes.find((h) => h.id === selectedChildId) || heroes[0];
+  if (!selectedHero) return null;
 
   const positiveHabits = habits.filter((h) => h.type === 'positive');
+  const filteredPositiveHabits = positiveHabits.filter((h) => {
+    if (selectedCategory !== 'all' && h.category !== selectedCategory) return false;
+    if (searchQuery.trim() !== '') {
+      const q = searchQuery.toLowerCase();
+      return (
+        h.title.toLowerCase().includes(q) ||
+        h.description.toLowerCase().includes(q) ||
+        getCategoryLabel(h.category).toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
   const slipHabits = habits.filter((h) => h.type === 'slip');
+
+  // Solo mostrar categorías que realmente tienen hábitos positivos
+  const availableCategories = HABIT_CATEGORY_OPTIONS.filter(
+    (opt) => opt.id === 'all' || positiveHabits.some((h) => h.category === opt.id)
+  );
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -59,22 +82,31 @@ export const ParentOneTapLogger: React.FC<ParentOneTapLoggerProps> = ({
   const handlePositiveTap = (habit: HabitRule) => {
     sounds.playQuestComplete();
     sounds.playCoin();
-    triggerConfetti({ count: 40, type: 'rainbow' });
+    triggerConfetti({ count: 40, type: 'gold' });
     onLogHabit(selectedHero.id, habit);
-    showToast(`✨ + ${habit.xpValue} XP y +${habit.coinValue} 🪙 anotados a ${selectedHero.name}!`);
+    showToast(`+${habit.xpValue} XP y +${habit.coinValue} Oro anotados a ${selectedHero.name}`);
   };
 
   const handleSlipTap = (habit: HabitRule) => {
     sounds.playHeartLost();
     onLogHabit(selectedHero.id, habit);
-    showToast(`⚠️ Desliz registrado: ${selectedHero.name} perdió 1 ❤️ de escudo diario.`);
+    showToast(`Desliz registrado: ${selectedHero.name} perdió 1 vida`);
   };
 
   const handleQuickRestoreHeart = () => {
     sounds.playCoin();
-    triggerConfetti({ count: 35, type: 'gold' });
-    onLogCustom(selectedHero.id, '🩹 Corrección: Vida Devuelta', 0, 0, 1, 'Error de registro corregido por los padres');
-    showToast(`🩹 Se le devolvió 1 ❤️ a ${selectedHero.name} (${Math.min(3, selectedHero.dailyHearts + 1)}/3 vidas)`);
+    triggerConfetti({ count: 30, type: 'gold' });
+    onLogCustom(
+      selectedHero.id,
+      'Corrección: Vida devuelta',
+      0,
+      0,
+      1,
+      'Vida restaurada desde Modo Padres'
+    );
+    showToast(
+      `Vida devuelta a ${selectedHero.name} (${Math.min(3, selectedHero.dailyHearts + 1)}/3)`
+    );
   };
 
   const handleCustomSubmit = (e: React.FormEvent) => {
@@ -89,125 +121,185 @@ export const ParentOneTapLogger: React.FC<ParentOneTapLoggerProps> = ({
     }
 
     onLogCustom(selectedHero.id, customTitle, customXp, customCoins, customHeart, customNote);
-    showToast(`Evento personalizado registrado para ${selectedHero.name}`);
+    showToast(`Evento registrado para ${selectedHero.name}`);
     setShowCustomModal(false);
     setCustomTitle('');
     setCustomNote('');
   };
 
   return (
-    <div className="space-y-6">
-      {/* Toast Notification */}
+    <div className="space-y-5">
+      {/* Notificación cálida */}
       {toastMessage && (
-        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow-xl flex items-center justify-between animate-in slide-in-from-top-4 duration-200">
+        <div className="p-3.5 rounded-2xl bg-[#3E773B] border-2 border-[#264A23] text-[#FFFBF2] font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-300" />
+            <Sparkles className="w-4 h-4 text-[#FDE68A]" />
             <span>{toastMessage}</span>
           </div>
-          <Check className="w-5 h-5" />
+          <Check className="w-4 h-4" />
         </div>
       )}
 
-      {/* Child Switcher Tabs for Parents */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-slate-800/80 border border-slate-700/60">
-        <div>
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Registrando acción para:</span>
-          <div className="flex items-center gap-2 mt-1">
-            <h3 className="text-xl font-black text-white">{selectedHero.name}</h3>
-            <span className="text-xs text-slate-400">({selectedHero.title})</span>
+      {/* Encabezado + Selector de Héroes con insignias ilustradas */}
+      <div className="parchment-panel rounded-2xl p-4 space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-black text-[#362216] flex items-center gap-2">
+              <Zap className="w-5 h-5 text-[#C67C23]" />
+              <span>Registro Rápido</span>
+            </h3>
+            <p className="text-xs text-[#644836]">
+              Elige a un niño y toca una actividad para acreditarla al instante.
+            </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowCustomModal(true)}
+            className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#FAF1DE] hover:bg-[#EFE1C2] text-[#5C341A] border-[1.5px] border-[#B89768] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <PlusCircle className="w-4 h-4 text-[#7A4B2A]" />
+            <span>Evento personalizado</span>
+          </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Insignias de Héroes (retrato ilustrado + corazones) */}
+        <div className="flex items-center gap-2 flex-wrap">
           {heroes.map((hero) => {
             const isSel = hero.id === selectedHero.id;
+            const portraitSrc = getHeroPortraitIllustration(hero);
             return (
               <button
                 key={hero.id}
+                type="button"
                 onClick={() => setSelectedChildId(hero.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer ${
+                className={`flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full border-2 transition-all cursor-pointer ${
                   isSel
-                    ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25 scale-102'
-                    : 'bg-slate-900/60 hover:bg-slate-700/60 text-slate-300 border border-slate-700/60'
+                    ? 'bg-[#7A4B2A] border-[#4A2812] text-[#FFFBF2] shadow-sm'
+                    : 'bg-[#FAF1DE] hover:bg-[#EFE1C2] border-[#C8AE82] text-[#362216]'
                 }`}
               >
-                <span>{hero.archetype === 'knight' ? '🛡️' : hero.archetype === 'monster' ? '🐉' : hero.archetype === 'wizard' ? '🧙' : '⚡'}</span>
-                <span>{hero.name}</span>
-                <span className="text-rose-400 font-bold ml-1">
-                  {'❤️'.repeat(hero.dailyHearts) + '🤍'.repeat(Math.max(0, 3 - hero.dailyHearts))}
-                </span>
+                <img
+                  src={portraitSrc}
+                  alt={hero.name}
+                  className="w-8 h-8 rounded-full object-cover border-2 border-[#E6C792] bg-[#FDF8EC] shrink-0"
+                />
+                <div className="text-left leading-tight">
+                  <div className="text-xs font-black">{hero.name}</div>
+                  <div className="text-[10px] tracking-tighter">
+                    {'❤️'.repeat(hero.dailyHearts)}
+                    <span className="opacity-35">{'🤍'.repeat(Math.max(0, 3 - hero.dailyHearts))}</span>
+                  </div>
+                </div>
               </button>
             );
           })}
         </div>
-      </div>
 
-      {/* Escudo Diario Status & Quick Restore */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 px-5 rounded-2xl bg-slate-900/80 border border-slate-700/70">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-            Escudo de {selectedHero.name}:
-          </span>
-          <div className="flex items-center gap-1 text-base">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <span key={i} className={i < selectedHero.dailyHearts ? 'text-rose-500' : 'text-slate-600 opacity-40'}>
-                {i < selectedHero.dailyHearts ? '❤️' : '🤍'}
+        {/* Barra compacta de Escudo y Corregir vida */}
+        <div className="pt-3 border-t border-[#E6D5B8] flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="font-black text-[#5C341A]">Escudo de {selectedHero.name}:</span>
+            <span className="text-sm tracking-wide">
+              {'❤️'.repeat(selectedHero.dailyHearts)}
+              <span className="opacity-35">
+                {'🤍'.repeat(Math.max(0, 3 - selectedHero.dailyHearts))}
               </span>
-            ))}
+            </span>
+            <span className="font-bold text-[#644836]">
+              ({selectedHero.dailyHearts}/3 vidas)
+            </span>
           </div>
-          <span className="text-xs font-bold text-slate-300">
-            {selectedHero.dailyHearts === 3 ? '¡Escudo completo (3/3)!' : `${selectedHero.dailyHearts}/3 vidas disponibles`}
-          </span>
-        </div>
 
-        {selectedHero.dailyHearts < 3 && (
-          <button
-            onClick={handleQuickRestoreHeart}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600/30 to-amber-600/30 hover:from-rose-600/50 hover:to-amber-600/50 text-rose-200 border border-rose-500/50 text-xs font-black flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-md shadow-rose-500/10"
-          >
-            <span>🩹 Regresar 1 Vida (+1 ❤️)</span>
-            <span className="text-[10px] text-amber-300 font-bold hidden sm:inline">(Si fue error)</span>
-          </button>
-        )}
+          {selectedHero.dailyHearts < 3 && (
+            <button
+              type="button"
+              onClick={handleQuickRestoreHeart}
+              className="px-3 py-1.5 rounded-xl bg-[#FBE8E4] hover:bg-[#F5D3CC] text-[#8F2D20] border border-[#DCA195] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Corregir vida (+1 ❤️)</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Positive Quick Actions Grid */}
+      {/* SECCIÓN 1: ACIERTOS (con filtro por categoría y buscador) */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h4 className="text-sm font-black text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Zap className="w-4 h-4 fill-emerald-400 text-emerald-400" /> Aciertos y Responsabilidad (+XP / +🪙)
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <h4 className="text-sm font-black text-[#245323] flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#3E773B]" />
+            <span>Aciertos y Misiones</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#DCECD5] text-[#245323] border border-[#9BC294] text-[11px] font-black">
+              {filteredPositiveHabits.length}
+            </span>
           </h4>
-          <span className="text-xs text-slate-400">1 Solo Clic para registrar al instante</span>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1 flex-wrap">
+              {availableCategories.map((cat) => {
+                const isActive = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#7A4B2A] text-[#FFFBF2] border-[#4A2812]'
+                        : 'bg-[#FDF8EC] hover:bg-[#EFE1C2] text-[#5C341A] border-[#D3BE97]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8C6D53]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar..."
+                className="pl-7 pr-2.5 py-1 rounded-lg bg-[#FDF8EC] border border-[#D3BE97] text-xs text-[#362216] w-32 sm:w-40 focus:outline-none focus:border-[#7A4B2A]"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {positiveHabits.map((habit) => {
-            const { coins: effectiveCoins, isFaded } = calculateEffectiveCoins(habit, selectedHero.level);
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {filteredPositiveHabits.map((habit) => {
+            const { coins: effectiveCoins } = calculateEffectiveCoins(habit, selectedHero.level);
 
             return (
               <button
                 key={habit.id}
+                type="button"
                 onClick={() => handlePositiveTap(habit)}
-                className="p-3.5 rounded-2xl bg-emerald-950/20 hover:bg-emerald-900/30 border border-emerald-500/30 hover:border-emerald-500/60 transition-all text-left flex items-start justify-between gap-3 group active:scale-97 cursor-pointer"
+                className="p-3.5 rounded-2xl bg-[#FDF8EC] hover:bg-[#EEF6EC] border-[1.5px] border-[#C8AE82] hover:border-[#3E773B] transition-all text-left flex items-start justify-between gap-2.5 group active:scale-[0.98] cursor-pointer shadow-xs"
               >
                 <div className="flex-1 min-w-0">
-                  <span className="text-sm font-extrabold text-white group-hover:text-emerald-300 block truncate">
+                  <span className="text-[13.5px] font-black text-[#2F1E14] group-hover:text-[#245323] block truncate">
                     {habit.title}
                   </span>
-                  <span className="text-xs text-slate-400 block truncate mt-0.5">
+                  <span className="text-[11px] text-[#644836] block truncate mt-0.5">
                     {habit.description}
                   </span>
+                  <span className="inline-block mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EFE4CE] text-[#5C341A]">
+                    {getCategoryLabel(habit.category)}
+                  </span>
                 </div>
-                <div className="flex flex-col items-end shrink-0">
-                  <span className="text-xs font-black text-emerald-400">+{habit.xpValue} XP</span>
-                  {effectiveCoins > 0 ? (
-                    <span className="text-[11px] font-bold text-amber-300">+{effectiveCoins} 🪙</span>
-                  ) : isFaded ? (
-                    <span className="text-[10px] font-extrabold text-indigo-300 bg-indigo-500/20 px-1.5 py-0.5 rounded-md border border-indigo-500/30 mt-0.5">
-                      ✨ Dominado
+
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-[#E1EFE0] text-[#245323] border border-[#BFD8BC]">
+                    +{habit.xpValue} XP
+                  </span>
+                  {effectiveCoins > 0 && (
+                    <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-[#F8EBC7] text-[#8A5416] border border-[#E5CC8E]">
+                      +{effectiveCoins} Oro
                     </span>
-                  ) : (
-                    <span className="text-[10px] font-bold text-slate-400 mt-0.5">0 🪙</span>
                   )}
                 </div>
               </button>
@@ -216,113 +308,111 @@ export const ParentOneTapLogger: React.FC<ParentOneTapLoggerProps> = ({
         </div>
       </div>
 
-      {/* Slips / Heart-Loss Grid */}
-      <div className="space-y-3 pt-2">
-        <div className="flex items-center justify-between">
-          <h4 className="text-sm font-black text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
-            <HeartCrack className="w-4 h-4 fill-rose-400 text-rose-400" /> Deslices y Berrinches (-1 ❤️ de Escudo Diario)
+      {/* DIVISOR CLARO ENTRE ACIERTOS Y DESLICES */}
+      <div className="border-t-2 border-dashed border-[#D3BE97] pt-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-sm font-black text-[#8F2D20] flex items-center gap-2">
+            <HeartCrack className="w-4 h-4 text-[#B94A38]" />
+            <span>Deslices</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#FBE8E4] text-[#8F2D20] border border-[#DCA195] text-[11px] font-black">
+              {slipHabits.length}
+            </span>
           </h4>
-          <span className="text-xs text-slate-400">No resta XP; enseña a cuidar su escudo</span>
+          <span className="text-[11px] font-bold text-[#7A5E48]">Resta 1 corazón del escudo</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {slipHabits.map((habit) => (
             <button
               key={habit.id}
+              type="button"
               onClick={() => handleSlipTap(habit)}
-              className="p-3.5 rounded-2xl bg-rose-950/20 hover:bg-rose-900/30 border border-rose-500/30 hover:border-rose-500/60 transition-all text-left flex items-start justify-between gap-3 group active:scale-97 cursor-pointer"
+              className="p-3.5 rounded-2xl bg-[#FDF5F3] hover:bg-[#FBE8E4] border-[1.5px] border-[#E3B5AB] hover:border-[#B94A38] transition-all text-left flex items-center justify-between gap-3 active:scale-[0.98] cursor-pointer shadow-xs"
             >
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-extrabold text-white group-hover:text-rose-300 block truncate">
+                <span className="text-[13.5px] font-black text-[#4A1C15] block truncate">
                   {habit.title}
                 </span>
-                <span className="text-xs text-slate-400 block truncate mt-0.5">
+                <span className="text-[11px] text-[#7A443B] block truncate mt-0.5">
                   {habit.description}
                 </span>
               </div>
-              <div className="flex items-center gap-1 shrink-0 px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-black">
-                <span>-1 ❤️</span>
-              </div>
+              <span className="shrink-0 px-2.5 py-1 rounded-xl bg-[#B94A38] text-[#FFFBF2] text-xs font-black">
+                -1 ❤️
+              </span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Custom Event Button */}
-      <div className="pt-2 flex justify-end">
-        <button
-          onClick={() => setShowCustomModal(true)}
-          className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/40 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer"
-        >
-          <PlusCircle className="w-4 h-4 text-indigo-400" />
-          <span>Registrar Evento Personalizado o Especial</span>
-        </button>
-      </div>
-
-      {/* Modal for Custom Event */}
+      {/* Modal de Evento Personalizado en piel de pergamino */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2A180D]/65 backdrop-blur-xs">
           <form
             onSubmit={handleCustomSubmit}
-            className="w-full max-w-md glass-panel rounded-3xl p-6 border border-slate-700/70 shadow-2xl space-y-4"
+            className="w-full max-w-md parchment-panel-strong rounded-3xl p-6 space-y-4"
           >
-            <h4 className="text-lg font-black text-white">
-              Nuevo Evento para {selectedHero.name}
+            <h4 className="text-lg font-black text-[#362216]">
+              Nuevo evento para {selectedHero.name}
             </h4>
 
             <div>
-              <label className="text-xs font-bold text-slate-400 block mb-1">Título de la acción</label>
+              <label className="text-xs font-extrabold text-[#5C341A] block mb-1">
+                Título de la acción
+              </label>
               <input
                 type="text"
                 required
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
-                placeholder="Ej. Compartió su juguete favorito sin que se lo pidieran"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+                placeholder="Ej. Compartió su juguete sin que se lo pidieran"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF1DE] border border-[#C8AE82] text-[#362216] text-sm focus:outline-none focus:border-[#7A4B2A]"
               />
             </div>
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-400 block mb-1">XP</label>
+                <label className="text-xs font-extrabold text-[#5C341A] block mb-1">XP</label>
                 <input
                   type="number"
                   value={customXp}
                   onChange={(e) => setCustomXp(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"
+                  className="w-full px-3 py-2 rounded-xl bg-[#FAF1DE] border border-[#C8AE82] text-[#362216] text-sm"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-400 block mb-1">Monedas 🪙</label>
+                <label className="text-xs font-extrabold text-[#5C341A] block mb-1">Oro</label>
                 <input
                   type="number"
                   value={customCoins}
                   onChange={(e) => setCustomCoins(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"
+                  className="w-full px-3 py-2 rounded-xl bg-[#FAF1DE] border border-[#C8AE82] text-[#362216] text-sm"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-400 block mb-1">Vidas ❤️</label>
+                <label className="text-xs font-extrabold text-[#5C341A] block mb-1">Vidas</label>
                 <select
                   value={customHeart}
                   onChange={(e) => setCustomHeart(Number(e.target.value))}
-                  className="w-full px-2 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"
+                  className="w-full px-2 py-2 rounded-xl bg-[#FAF1DE] border border-[#C8AE82] text-[#362216] text-sm"
                 >
-                  <option value={0}>0 (Sin cambio)</option>
-                  <option value={-1}>-1 Corazón</option>
-                  <option value={1}>+1 Restaurar</option>
+                  <option value={0}>Sin cambio</option>
+                  <option value={-1}>Deshacer (-1 ♥)</option>
+                  <option value={1}>Corregir (+1 ♥)</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-400 block mb-1">Nota adicional (opcional)</label>
+              <label className="text-xs font-extrabold text-[#5C341A] block mb-1">
+                Nota (opcional)
+              </label>
               <input
                 type="text"
                 value={customNote}
                 onChange={(e) => setCustomNote(e.target.value)}
                 placeholder="Ej. Muy buena actitud en casa de los abuelos"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF1DE] border border-[#C8AE82] text-[#362216] text-sm"
               />
             </div>
 
@@ -330,13 +420,13 @@ export const ParentOneTapLogger: React.FC<ParentOneTapLoggerProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold"
+                className="px-4 py-2 rounded-xl bg-[#EFE4CE] hover:bg-[#E2D1B3] text-[#5C341A] text-xs font-bold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-md shadow-indigo-500/25"
+                className="px-5 py-2 rounded-xl btn-rpg-forest text-xs font-black cursor-pointer"
               >
                 Guardar Evento
               </button>

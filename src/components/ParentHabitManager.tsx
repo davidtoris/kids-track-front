@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { HabitRule, HabitCategory } from '../types';
-import { Plus, Trash2, Edit2, Sparkles, BookOpen, Utensils, Feather, Bed, ShieldCheck, X } from 'lucide-react';
+import { getCategoryLabel } from '../utils/categoryLabels';
+import { Plus, Trash2, Edit2, X } from 'lucide-react';
 import { sounds } from '../utils/sound';
 
 interface ParentHabitManagerProps {
@@ -143,7 +144,9 @@ export const ParentHabitManager: React.FC<ParentHabitManagerProps> = ({
                 ) : (
                   <span className="text-[11px] font-bold text-rose-400">Cuesta {habit.heartCost} ❤️</span>
                 )}
-                <span className="text-[10px] text-slate-500 uppercase ml-auto font-semibold">{habit.category}</span>
+                <span className="text-[10px] text-[#5C341A] ml-auto font-bold px-2 py-0.5 rounded-md bg-[#EFE4CE] border border-[#D4BF99]">
+                  {getCategoryLabel(habit.category)}
+                </span>
               </div>
             </div>
 

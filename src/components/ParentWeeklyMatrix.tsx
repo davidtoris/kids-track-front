@@ -1,19 +1,19 @@
-'use client';
-
 import React, { useState, useMemo } from 'react';
 import { ChildHero, HabitRule, TransactionLog } from '../types';
 import { MatrixHabitRow } from './matrix/MatrixHabitRow';
 import { MatrixCellModal } from './matrix/MatrixCellModal';
-import { 
-  Calendar, 
-  ChevronLeft, 
-  ChevronRight, 
-  Filter, 
-  FileSpreadsheet, 
-  Search, 
-  Check, 
-  Clock, 
-  AlertTriangle 
+import { getHeroPortraitIllustration } from '../data/heroEvolutionData';
+import { getCategoryLabel, HABIT_CATEGORY_OPTIONS } from '../utils/categoryLabels';
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  FileSpreadsheet,
+  Search,
+  Check,
+  Clock,
+  AlertTriangle,
+  Columns3,
 } from 'lucide-react';
 
 interface ParentWeeklyMatrixProps {
@@ -23,7 +23,12 @@ interface ParentWeeklyMatrixProps {
   onApproveLog?: (logId: string) => void;
   onRejectLog?: (logId: string) => void;
   onDeleteLog?: (logId: string) => void;
-  onQuickLogHabit?: (childId: string, habit: HabitRule, customNote?: string, targetDate?: string) => void;
+  onQuickLogHabit?: (
+    childId: string,
+    habit: HabitRule,
+    customNote?: string,
+    targetDate?: string
+  ) => void;
 }
 
 interface CellModalData {
@@ -59,24 +64,46 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
   const [selectedHeroId, setSelectedHeroId] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'positive' | 'slip'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'approved' | 'pending' | 'slip' | 'empty'>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'approved' | 'pending' | 'slip' | 'empty'
+  >('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showExtraKpis, setShowExtraKpis] = useState<boolean>(false);
 
   const [activeCellModal, setActiveCellModal] = useState<CellModalData | null>(null);
 
-  // Generate Date Range
   const dateColumns = useMemo(() => {
     const today = new Date();
     const anchor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    anchor.setDate(anchor.getDate() + (weekOffset * viewDays));
+    anchor.setDate(anchor.getDate() + weekOffset * viewDays);
 
     const dayOfWeek = anchor.getDay();
     const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const monday = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + diffToMonday);
+    const monday = new Date(
+      anchor.getFullYear(),
+      anchor.getMonth(),
+      anchor.getDate() + diffToMonday
+    );
 
     const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-    const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    const todayLocal = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const monthNames = [
+      'Ene',
+      'Feb',
+      'Mar',
+      'Abr',
+      'May',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dic',
+    ];
+    const todayLocal = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(
+      2,
+      '0'
+    )}-${String(today.getDate()).padStart(2, '0')}`;
     const days = [];
 
     for (let i = 0; i < viewDays; i++) {
@@ -121,15 +148,21 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
         return (
           habit.title.toLowerCase().includes(q) ||
           habit.description.toLowerCase().includes(q) ||
-          habit.category.toLowerCase().includes(q)
+          getCategoryLabel(habit.category).toLowerCase().includes(q)
         );
       }
       return true;
     });
   }, [habits, typeFilter, selectedCategory, searchQuery]);
 
-  const positiveHabitsCount = useMemo(() => habits.filter((h) => h.type === 'positive').length, [habits]);
-  const negativeHabitsCount = useMemo(() => habits.filter((h) => h.type === 'slip').length, [habits]);
+  const positiveHabitsCount = useMemo(
+    () => habits.filter((h) => h.type === 'positive').length,
+    [habits]
+  );
+  const negativeHabitsCount = useMemo(
+    () => habits.filter((h) => h.type === 'slip').length,
+    [habits]
+  );
 
   const currentModalLogs = useMemo(() => {
     if (!activeCellModal) return [];
@@ -137,7 +170,8 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
       (l) =>
         l.childId === activeCellModal.hero.id &&
         l.habitId === activeCellModal.habit.id &&
-        (getLogDateStr(l.timestamp) === activeCellModal.dateStr || l.timestamp.startsWith(activeCellModal.dateStr))
+        (getLogDateStr(l.timestamp) === activeCellModal.dateStr ||
+          l.timestamp.startsWith(activeCellModal.dateStr))
     );
   }, [logs, activeCellModal]);
 
@@ -145,64 +179,68 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
     const rangeDateStrs = new Set(dateColumns.map((d) => d.dateStr));
     const logsInRange = logs.filter((l) => rangeDateStrs.has(getLogDateStr(l.timestamp)));
 
-    const approvedLogs = logsInRange.filter((l) => l.parentApproved !== false && l.actionType !== 'slip_heart_loss' && l.heartDelta >= 0);
+    const approvedLogs = logsInRange.filter(
+      (l) => l.parentApproved !== false && l.actionType !== 'slip_heart_loss' && l.heartDelta >= 0
+    );
     const pendingLogs = logsInRange.filter((l) => l.parentApproved === false);
-    const slipLogs = logsInRange.filter((l) => l.actionType === 'slip_heart_loss' || l.heartDelta < 0);
+    const slipLogs = logsInRange.filter(
+      (l) => l.actionType === 'slip_heart_loss' || l.heartDelta < 0
+    );
 
     return {
       totalApproved: approvedLogs.length,
       totalPending: pendingLogs.length,
       totalSlips: slipLogs.length,
-      totalXp: approvedLogs.reduce((acc, l) => acc + (l.xpDelta || 0), 0),
-      totalCoins: approvedLogs.reduce((acc, l) => acc + (l.coinDelta || 0), 0),
     };
   }, [logs, dateColumns]);
 
-  const handleCellClick = (hero: ChildHero, habit: HabitRule, dateStr: string, dayLabel: string) => {
-    setActiveCellModal({
-      hero,
-      habit,
-      dateStr,
-      dayLabel,
-    });
+  const handleCellClick = (
+    hero: ChildHero,
+    habit: HabitRule,
+    dateStr: string,
+    dayLabel: string
+  ) => {
+    setActiveCellModal({ hero, habit, dateStr, dayLabel });
   };
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
-      {/* 1. TOP CONTROL BAR */}
-      <div className="glass-panel rounded-3xl p-4 sm:p-5 border border-indigo-500/30 space-y-4">
-        {/* Header & Date Range */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="space-y-4">
+      {/* 1. BARRA DE CONTROL EN PERGAMINO CÁLIDO */}
+      <div className="parchment-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+        {/* Encabezado + selector de fechas */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-indigo-400" />
-              <span>Sábana Semanal de Actividades (Matriz de Control)</span>
+            <h3 className="text-lg font-black text-[#362216] flex items-center gap-2">
+              <FileSpreadsheet className="w-5 h-5 text-[#7A4B2A]" />
+              <span>Sábana Semanal</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#EFE4CE] text-[#5C341A] border border-[#D3BE97] text-[11px] font-black">
+                {displayHabits.length} hábitos
+              </span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Auditoría horizontal histórica. Haz clic en cualquier celda para agregar créditos atrasados o corregir registros.
+            <p className="text-xs text-[#644836] mt-0.5">
+              Toca cualquier celda para acreditar actividades pasadas, aprobar o corregir registros.
             </p>
           </div>
 
-          {/* Week Controls */}
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            <div className="flex items-center bg-slate-900 border border-slate-700 rounded-2xl p-1 shadow-inner">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center bg-[#FAF1DE] border border-[#C8AE82] rounded-xl p-1">
               <button
+                type="button"
                 onClick={() => setWeekOffset((prev) => prev - 1)}
-                title="Semana Anterior"
-                className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer"
+                title="Semana anterior"
+                className="p-1.5 rounded-lg hover:bg-[#EFE1C2] text-[#5C341A] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-
-              <span className="px-3 text-xs font-black text-indigo-200 whitespace-nowrap flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="px-2.5 text-xs font-black text-[#362216] whitespace-nowrap inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#7A4B2A]" />
                 {dateRangeLabel}
               </span>
-
               <button
+                type="button"
                 onClick={() => setWeekOffset((prev) => prev + 1)}
-                title="Semana Siguiente"
-                className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer"
+                title="Semana siguiente"
+                className="p-1.5 rounded-lg hover:bg-[#EFE1C2] text-[#5C341A] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -210,113 +248,139 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
 
             {weekOffset !== 0 && (
               <button
+                type="button"
                 onClick={() => setWeekOffset(0)}
-                className="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 border border-indigo-500/40 text-xs font-black transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-[#FBEAC2] hover:bg-[#F5DCA2] text-[#7A4B16] border border-[#D49B42] text-xs font-black cursor-pointer"
               >
-                Semana Actual
+                Esta semana
               </button>
             )}
 
-            <div className="flex rounded-xl bg-slate-900 border border-slate-700 p-0.5">
+            <div className="flex rounded-xl bg-[#FAF1DE] border border-[#C8AE82] p-0.5">
               <button
+                type="button"
                 onClick={() => setViewDays(7)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  viewDays === 7 ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+                  viewDays === 7
+                    ? 'bg-[#7A4B2A] text-[#FFFBF2]'
+                    : 'text-[#5C341A] hover:bg-[#EFE1C2]'
                 }`}
               >
-                7 Días
+                7 días
               </button>
               <button
+                type="button"
                 onClick={() => setViewDays(14)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  viewDays === 14 ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+                  viewDays === 14
+                    ? 'bg-[#7A4B2A] text-[#FFFBF2]'
+                    : 'text-[#5C341A] hover:bg-[#EFE1C2]'
                 }`}
               >
-                14 Días
+                14 días
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setShowExtraKpis((prev) => !prev)}
+              title="Mostrar u ocultar columnas secundarias (Rev., Desl., XP, Oro)"
+              className={`px-2.5 py-1.5 rounded-xl text-xs font-black border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                showExtraKpis
+                  ? 'bg-[#7A4B2A] text-[#FFFBF2] border-[#4A2812]'
+                  : 'bg-[#FAF1DE] hover:bg-[#EFE1C2] text-[#5C341A] border-[#C8AE82]'
+              }`}
+            >
+              <Columns3 className="w-3.5 h-3.5" />
+              <span>{showExtraKpis ? 'Vista simple' : 'Más datos'}</span>
+            </button>
           </div>
         </div>
 
-        {/* TYPE FILTERS & STATUS CHIPS */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
-          {/* Type Toggle: Todas vs Misiones vs Deslices */}
-          <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+        {/* Filtros de Tipo y Estado (100% alto contraste!) */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#E6D5B8]">
+          {/* Tipo: Todas / Misiones / Deslices */}
+          <div className="flex items-center gap-1 bg-[#F4E9D2] p-1 rounded-xl border border-[#D4BF99]">
             <button
+              type="button"
               onClick={() => setTypeFilter('all')}
-              className={`px-3 py-1 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                 typeFilter === 'all'
-                  ? 'bg-slate-700 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#7A4B2A] text-[#FFFBF2] shadow-xs'
+                  : 'text-[#5C341A] hover:bg-[#EADBC0]'
               }`}
             >
               Todas ({habits.length})
             </button>
             <button
+              type="button"
               onClick={() => setTypeFilter('positive')}
-              className={`flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                 typeFilter === 'positive'
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20'
-                  : 'text-emerald-400/80 hover:text-emerald-300'
+                  ? 'bg-[#3E773B] text-[#FFFBF2] shadow-xs'
+                  : 'text-[#245323] hover:bg-[#E1EFE0]'
               }`}
             >
-              <span>⚡ Misiones</span>
-              <span className="text-[10px] opacity-75">({positiveHabitsCount})</span>
+              Aciertos ({positiveHabitsCount})
             </button>
             <button
+              type="button"
               onClick={() => setTypeFilter('slip')}
-              className={`flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                 typeFilter === 'slip'
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
-                  : 'text-rose-400/80 hover:text-rose-300'
+                  ? 'bg-[#B94A38] text-[#FFFBF2] shadow-xs'
+                  : 'text-[#8F2D20] hover:bg-[#FBE8E4]'
               }`}
             >
               <AlertTriangle className="w-3 h-3" />
-              <span>Deslices</span>
-              <span className="text-[10px] opacity-75">({negativeHabitsCount})</span>
+              <span>Deslices ({negativeHabitsCount})</span>
             </button>
           </div>
 
-          {/* Status Chips */}
+          {/* Chips de estado */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
+              type="button"
               onClick={() => setStatusFilter('all')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all cursor-pointer ${
                 statusFilter === 'all'
-                  ? 'bg-slate-700 text-white border border-slate-500'
-                  : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  ? 'bg-[#7A4B2A] text-[#FFFBF2] border-[#4A2812]'
+                  : 'bg-[#FDF8EC] text-[#5C341A] border-[#D3BE97] hover:bg-[#EFE1C2]'
               }`}
             >
               Todos ({globalSummary.totalApproved + globalSummary.totalPending})
             </button>
             <button
+              type="button"
               onClick={() => setStatusFilter('approved')}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all cursor-pointer ${
                 statusFilter === 'approved'
-                  ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/60'
-                  : 'bg-emerald-950/20 text-emerald-400/80 hover:text-emerald-300 border border-emerald-900/40'
+                  ? 'bg-[#3E773B] text-[#FFFBF2] border-[#264A23]'
+                  : 'bg-[#EEF6EC] text-[#245323] border-[#9BC294] hover:bg-[#DCECD5]'
               }`}
             >
               <Check className="w-3 h-3 stroke-[3]" />
-              <span>Aprobado ({globalSummary.totalApproved})</span>
+              <span>Aprobados ({globalSummary.totalApproved})</span>
             </button>
             <button
+              type="button"
               onClick={() => setStatusFilter('pending')}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all cursor-pointer ${
                 statusFilter === 'pending'
-                  ? 'bg-amber-500/30 text-amber-300 border border-amber-500/60 animate-pulse'
-                  : 'bg-amber-950/20 text-amber-400/80 hover:text-amber-300 border border-amber-900/40'
+                  ? 'bg-[#C67C23] text-[#FFFBF2] border-[#8A5112]'
+                  : 'bg-[#FDF4DF] text-[#8A5112] border-[#D9A756] hover:bg-[#FBEAC2]'
               }`}
             >
               <Clock className="w-3 h-3" />
-              <span>En Revisión ({globalSummary.totalPending})</span>
+              <span>Pendientes ({globalSummary.totalPending})</span>
             </button>
             <button
+              type="button"
               onClick={() => setStatusFilter('slip')}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all cursor-pointer ${
                 statusFilter === 'slip'
-                  ? 'bg-rose-500/30 text-rose-300 border border-rose-500/60'
-                  : 'bg-rose-950/20 text-rose-400/80 hover:text-rose-300 border border-rose-900/40'
+                  ? 'bg-[#B94A38] text-[#FFFBF2] border-[#7D2216]'
+                  : 'bg-[#FBE8E4] text-[#8F2D20] border-[#DCA195] hover:bg-[#F5D3CC]'
               }`}
             >
               <AlertTriangle className="w-3 h-3" />
@@ -325,109 +389,153 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
           </div>
         </div>
 
-        {/* Hero Tabs & Search */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        {/* Selector de Héroes (insignias ilustradas) + Categoría + Buscador */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
             <button
+              type="button"
               onClick={() => setSelectedHeroId('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-full text-xs font-black border-[1.5px] transition-all cursor-pointer whitespace-nowrap ${
                 selectedHeroId === 'all'
-                  ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-slate-950 shadow-md shadow-amber-500/20'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                  ? 'bg-[#7A4B2A] text-[#FFFBF2] border-[#4A2812]'
+                  : 'bg-[#FAF1DE] hover:bg-[#EFE1C2] text-[#5C341A] border-[#C8AE82]'
               }`}
             >
-              🌟 Todos los Héroes
+              Todos los niños
             </button>
-            {heroes.map((hero) => (
-              <button
-                key={hero.id}
-                onClick={() => setSelectedHeroId(hero.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
-                  selectedHeroId === hero.id
-                    ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/25 scale-102'
-                    : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
-                }`}
-              >
-                <span>{hero.archetype === 'knight' ? '🛡️' : hero.archetype === 'monster' ? '🐉' : hero.archetype === 'wizard' ? '🧙' : '⚡'}</span>
-                <span>{hero.name}</span>
-              </button>
-            ))}
+            {heroes.map((hero) => {
+              const isSel = selectedHeroId === hero.id;
+              const portraitSrc = getHeroPortraitIllustration(hero);
+              return (
+                <button
+                  key={hero.id}
+                  type="button"
+                  onClick={() => setSelectedHeroId(hero.id)}
+                  className={`flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-xs font-black border-[1.5px] transition-all cursor-pointer whitespace-nowrap ${
+                    isSel
+                      ? 'bg-[#7A4B2A] text-[#FFFBF2] border-[#4A2812]'
+                      : 'bg-[#FAF1DE] hover:bg-[#EFE1C2] text-[#362216] border-[#C8AE82]'
+                  }`}
+                >
+                  <img
+                    src={portraitSrc}
+                    alt={hero.name}
+                    className="w-6 h-6 rounded-full object-cover border border-[#D4B073] bg-[#FDF8EC]"
+                  />
+                  <span>{hero.name}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-2">
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-indigo-500"
+              className="px-3 py-1.5 rounded-xl bg-[#FDF8EC] border border-[#C8AE82] text-xs text-[#362216] font-bold focus:outline-none focus:border-[#7A4B2A]"
             >
-              <option value="all">Todas las Categorías</option>
-              <option value="school">Escuela</option>
-              <option value="home">Hogar</option>
-              <option value="routine">Rutinas</option>
-              <option value="emotional">Zen / Emocional</option>
+              {HABIT_CATEGORY_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.id === 'all' ? 'Todas las categorías' : opt.label}
+                </option>
+              ))}
             </select>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500" />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8C6D53]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filtrar misión..."
-                className="pl-8 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-36 sm:w-44"
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-[#FDF8EC] border border-[#C8AE82] text-xs text-[#362216] placeholder-[#9E8068] focus:outline-none focus:border-[#7A4B2A] w-36 sm:w-44"
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. THE SÁBANA MATRIX TABLE */}
-      <div className="rounded-3xl border border-slate-700/80 bg-slate-950/90 shadow-2xl overflow-hidden">
-        <div className="overflow-x-auto scrollbar-thin">
-          <table className="w-full text-left border-collapse min-w-[900px]">
+      {/* 2. TABLA DE SÁBANA SEMANAL EN PERGAMINO */}
+      <div className="rounded-2xl border-2 border-[#C8AE82] bg-[#FDF8EC] shadow-md overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[740px]">
             <thead>
-              <tr className="bg-slate-900/95 border-b border-slate-800 text-[11px] font-black uppercase tracking-wider text-slate-400">
-                <th className="py-3.5 px-4 sticky left-0 z-30 bg-slate-900/98 backdrop-blur-md min-w-[140px] border-r border-slate-800 shadow-sm">
-                  Héroe / Niño
+              <tr className="bg-[#EFE4CE] border-b-2 border-[#D3BE97] text-[11px] font-black uppercase tracking-wider text-[#5C341A]">
+                <th className="py-3 px-3.5 sticky left-0 z-30 bg-[#EFE4CE] min-w-[132px] border-r border-[#D8C39E]">
+                  Héroe
                 </th>
-                <th className="py-3.5 px-4 sticky left-[140px] z-30 bg-slate-900/98 backdrop-blur-md min-w-[200px] border-r border-slate-800 shadow-sm">
-                  Actividad / Misión
+                <th className="py-3 px-3.5 sticky left-[132px] z-30 bg-[#EFE4CE] min-w-[195px] border-r border-[#D8C39E]">
+                  Misión / Hábito
                 </th>
                 {dateColumns.map((col) => (
                   <th
                     key={col.dateStr}
-                    className={`py-3 px-2 text-center min-w-[58px] border-r border-slate-800/80 transition-all ${
-                      col.isToday ? 'bg-indigo-950/60 text-indigo-300 border-b-2 border-b-indigo-400' : 'text-slate-400'
+                    className={`py-2.5 px-1.5 text-center min-w-[54px] border-r border-[#DFCFAF] ${
+                      col.isToday
+                        ? 'bg-[#FBEAC2] text-[#7A4B16] border-b-2 border-b-[#C67C23]'
+                        : 'text-[#644836]'
                     }`}
                   >
-                    <div className="text-[10px] font-bold opacity-80">{col.dayName}</div>
-                    <div className={`text-xs font-black mt-0.5 ${col.isToday ? 'text-amber-300 underline' : 'text-white'}`}>
+                    <div className="text-[10px] font-bold">
+                      {col.isToday ? 'Hoy' : col.dayName}
+                    </div>
+                    <div
+                      className={`text-xs font-black mt-0.5 ${
+                        col.isToday ? 'text-[#362216]' : 'text-[#5C341A]'
+                      }`}
+                    >
                       {col.dayNum}
                     </div>
                   </th>
                 ))}
-                <th title="Total Aprobadas" className="py-3 px-2 text-center min-w-[48px] bg-emerald-950/30 text-emerald-300 border-r border-slate-800 font-black">
-                  CUMP
+                <th
+                  title="Total cumplidas"
+                  className="py-3 px-2 text-center min-w-[52px] bg-[#E5F0E3] text-[#245323] border-r border-[#D8C39E]"
+                >
+                  Cumpl.
                 </th>
-                <th title="En Revisión" className="py-3 px-2 text-center min-w-[48px] bg-amber-950/30 text-amber-300 border-r border-slate-800 font-black">
-                  REV
+                <th
+                  title="En revisión"
+                  className={`py-3 px-2 text-center min-w-[48px] bg-[#FAF0D7] text-[#8A5112] border-r border-[#D8C39E] ${
+                    showExtraKpis ? 'table-cell' : 'hidden'
+                  }`}
+                >
+                  Rev.
                 </th>
-                <th title="Deslices" className="py-3 px-2 text-center min-w-[48px] bg-rose-950/30 text-rose-300 border-r border-slate-800 font-black">
-                  DESL
+                <th
+                  title="Deslices"
+                  className={`py-3 px-2 text-center min-w-[48px] bg-[#FBE8E4] text-[#8F2D20] border-r border-[#D8C39E] ${
+                    showExtraKpis ? 'table-cell' : 'hidden'
+                  }`}
+                >
+                  Desl.
                 </th>
-                <th title="Total XP Ganado" className="py-3 px-2.5 text-center min-w-[55px] bg-slate-900 text-cyan-300 border-r border-slate-800 font-black">
+                <th
+                  title="XP total"
+                  className={`py-3 px-2 text-center min-w-[54px] bg-[#EFE4CE] text-[#2F6832] border-r border-[#D8C39E] ${
+                    showExtraKpis ? 'table-cell' : 'hidden'
+                  }`}
+                >
                   XP
                 </th>
-                <th title="Total Monedas Ganadas" className="py-3 px-2 text-center min-w-[48px] bg-slate-900 text-amber-300 border-r border-slate-800 font-black">
-                  🪙
+                <th
+                  title="Oro total"
+                  className={`py-3 px-2 text-center min-w-[48px] bg-[#EFE4CE] text-[#8A5416] border-r border-[#D8C39E] ${
+                    showExtraKpis ? 'table-cell' : 'hidden'
+                  }`}
+                >
+                  Oro
                 </th>
-                <th title="Tasa de Cumplimiento Semanal" className="py-3 px-3 text-center min-w-[65px] bg-slate-900 text-white font-black">
-                  % TASA
+                <th
+                  title="Porcentaje semanal"
+                  className="py-3 px-2.5 text-center min-w-[60px] bg-[#EFE4CE] text-[#362216]"
+                >
+                  % Sem.
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-800/70 text-xs">
+            <tbody className="divide-y divide-[#E6D5B8] text-xs">
               {displayHeroes.flatMap((hero) =>
                 displayHabits.map((habit) => (
                   <MatrixHabitRow
@@ -437,6 +545,7 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
                     dateColumns={dateColumns}
                     logs={logs}
                     statusFilter={statusFilter}
+                    showExtraKpis={showExtraKpis}
                     onCellClick={handleCellClick}
                   />
                 ))
@@ -446,7 +555,7 @@ export const ParentWeeklyMatrix: React.FC<ParentWeeklyMatrixProps> = ({
         </div>
       </div>
 
-      {/* 3. CELL INSPECTION / RETROACTIVE / DELETE MODAL */}
+      {/* 3. MODAL DE CELDA */}
       {activeCellModal && (
         <MatrixCellModal
           hero={activeCellModal.hero}

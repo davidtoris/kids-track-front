@@ -1,20 +1,16 @@
-'use client';
-
 import React, { useState } from 'react';
 import { ChildHero, HabitRule, TransactionLog } from '../../types';
 import { sounds } from '../../utils/sound';
 import { triggerConfetti } from '../../utils/confetti';
-import { 
-  X, 
-  Info, 
-  Check, 
-  Zap, 
-  Trash2, 
-  Plus, 
-  AlertTriangle, 
-  Coins, 
-  Sparkles,
-  Heart
+import { getCategoryLabel } from '../../utils/categoryLabels';
+import {
+  X,
+  Check,
+  Zap,
+  Trash2,
+  Plus,
+  AlertTriangle,
+  RotateCcw,
 } from 'lucide-react';
 
 interface MatrixCellModalProps {
@@ -27,7 +23,12 @@ interface MatrixCellModalProps {
   onApproveLog?: (logId: string) => void;
   onRejectLog?: (logId: string) => void;
   onDeleteLog?: (logId: string) => void;
-  onQuickLogHabit?: (childId: string, habit: HabitRule, customNote?: string, targetDate?: string) => void;
+  onQuickLogHabit?: (
+    childId: string,
+    habit: HabitRule,
+    customNote?: string,
+    targetDate?: string
+  ) => void;
 }
 
 export const MatrixCellModal: React.FC<MatrixCellModalProps> = ({
@@ -57,16 +58,16 @@ export const MatrixCellModal: React.FC<MatrixCellModalProps> = ({
         await onQuickLogHabit(
           hero.id,
           habit,
-          modalNote.trim() || `Desliz registrado para ${dayLabel}`,
+          modalNote.trim() || `Desliz registrado (${dayLabel})`,
           dateStr
         );
       } else {
         sounds.playQuestComplete();
-        triggerConfetti({ count: 50, type: 'gold' });
+        triggerConfetti({ count: 40, type: 'gold' });
         await onQuickLogHabit(
           hero.id,
           habit,
-          modalNote.trim() || `Acreditado en sábana para ${dayLabel}`,
+          modalNote.trim() || `Acreditado en sábana (${dayLabel})`,
           dateStr
         );
       }
@@ -78,51 +79,46 @@ export const MatrixCellModal: React.FC<MatrixCellModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className={`w-full max-w-lg glass-panel rounded-3xl p-6 border shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto ${
-        isDesliz ? 'border-rose-500/40 shadow-rose-950/30' : 'border-indigo-500/40 shadow-indigo-950/30'
-      }`}>
-        {/* Modal Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-700/60 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2A180D]/65 backdrop-blur-xs">
+      <div className="w-full max-w-lg parchment-panel-strong rounded-3xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-[#D8C39E] pb-3">
           <div>
-            <span className={`text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${
-              isDesliz ? 'text-rose-400' : 'text-indigo-400'
-            }`}>
-              {isDesliz ? <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> : <Info className="w-3.5 h-3.5 text-indigo-400" />}
-              {isDesliz ? 'Auditoría de Desliz (Hábito Negativo)' : 'Detalle de Misión y Edición'}
-            </span>
-            <h4 className="text-lg font-black text-white mt-0.5 flex items-center gap-2">
-              <span>{habit.title}</span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                isDesliz 
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' 
-                  : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-              }`}>
-                {isDesliz ? '⚠️ Desliz' : '⚡ Misión'}
+            <div className="flex items-center gap-2 flex-wrap">
+              <span
+                className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${
+                  isDesliz
+                    ? 'bg-[#FBE8E4] text-[#8F2D20] border-[#DCA195]'
+                    : 'bg-[#E1EFE0] text-[#245323] border-[#BFD8BC]'
+                }`}
+              >
+                {isDesliz ? 'Desliz' : 'Acierto'}
               </span>
-            </h4>
-            <p className="text-xs text-slate-300 mt-0.5 flex items-center gap-2">
-              <span className="font-bold text-amber-400">{hero.name}</span>
-              <span>•</span>
-              <span className="text-slate-400">{dayLabel} ({dateStr})</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EFE4CE] text-[#5C341A] border border-[#D4BF99]">
+                {getCategoryLabel(habit.category)}
+              </span>
+            </div>
+            <h4 className="text-lg font-black text-[#362216] mt-1">{habit.title}</h4>
+            <p className="text-xs text-[#644836] mt-0.5">
+              <strong className="text-[#7A4B2A]">{hero.name}</strong> · {dayLabel} ({dateStr})
             </p>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all cursor-pointer"
+            className="p-1.5 rounded-xl bg-[#EFE4CE] hover:bg-[#E2D1B3] text-[#5C341A] cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Content */}
-        <div className="space-y-4">
-          {/* Existing Logs List */}
+        {/* Registros existentes */}
+        <div className="space-y-3.5">
           {matchingLogs.length > 0 && (
-            <div className="space-y-2.5">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-                Registros en esta fecha ({matchingLogs.length}):
+            <div className="space-y-2">
+              <span className="text-[11px] font-black uppercase tracking-wider text-[#5C341A] block">
+                Registros de esta fecha ({matchingLogs.length})
               </span>
 
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -133,79 +129,107 @@ export const MatrixCellModal: React.FC<MatrixCellModalProps> = ({
                   return (
                     <div
                       key={log.id}
-                      className={`p-3 rounded-2xl border transition-all space-y-2 ${
+                      className={`p-3 rounded-2xl border space-y-2 ${
                         isSlipLog
-                          ? 'bg-rose-950/30 border-rose-500/50'
+                          ? 'bg-[#FDF5F3] border-[#DCA195]'
                           : isApproved
-                          ? 'bg-emerald-950/20 border-emerald-500/30'
-                          : 'bg-amber-950/25 border-amber-500/40'
+                          ? 'bg-[#EEF6EC] border-[#9BC294]'
+                          : 'bg-[#FDF4DF] border-[#D9A756]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                            className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
                               isSlipLog
-                                ? 'bg-rose-500/30 text-rose-300 border border-rose-500/40'
+                                ? 'bg-[#FBE8E4] text-[#8F2D20] border-[#DCA195]'
                                 : isApproved
-                                ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/30'
-                                : 'bg-amber-500/25 text-amber-300 border border-amber-500/30 animate-pulse'
+                                ? 'bg-[#DCECD5] text-[#245323] border-[#9BC294]'
+                                : 'bg-[#FBEAC2] text-[#8A5112] border-[#D9A756]'
                             }`}
                           >
-                            {isSlipLog ? '⚠️ Desliz (-1 ❤️)' : isApproved ? '✅ Aprobado' : '⏳ En Revisión'}
+                            {isSlipLog
+                              ? 'Desliz (-1 ♥)'
+                              : isApproved
+                              ? 'Aprobado'
+                              : 'Pendiente'}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-bold">
-                            {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          <span className="text-[11px] text-[#7A5E48] font-bold">
+                            {new Date(log.timestamp).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
                           </span>
                         </div>
 
-                        {/* Delete Log Button (Revert credits/heart) */}
                         {onDeleteLog && (
                           <button
+                            type="button"
                             onClick={() => {
-                              if (confirm(isSlipLog ? '¿Eliminar este registro de desliz y devolver el corazón al héroe?' : '¿Eliminar este registro y revertir las monedas/XP otorgadas?')) {
+                              if (
+                                confirm(
+                                  isSlipLog
+                                    ? '¿Corregir este desliz y devolver la vida?'
+                                    : '¿Eliminar este registro y revertir los premios?'
+                                )
+                              ) {
                                 sounds.playTrash();
                                 onDeleteLog(log.id);
                               }
                             }}
-                            title="Eliminar y corregir balance"
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 border border-slate-700 transition-all cursor-pointer flex items-center gap-1 text-[11px] font-bold"
+                            className="px-2 py-1 rounded-lg bg-[#FDF8EC] hover:bg-[#FBE8E4] text-[#8F2D20] border border-[#D8C39E] inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5 text-rose-400" />
-                            <span>{isSlipLog ? 'Devolver ❤️' : 'Eliminar'}</span>
+                            {isSlipLog ? (
+                              <>
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Corregir vida</span>
+                              </>
+                            ) : (
+                              <>
+                                <Trash2 className="w-3 h-3" />
+                                <span>Eliminar</span>
+                              </>
+                            )}
                           </button>
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-xs font-extrabold text-white">
-                          {log.xpDelta > 0 && <span className="text-emerald-300">+{log.xpDelta} XP</span>}
-                          {log.coinDelta > 0 && <span className="text-amber-300">+{log.coinDelta} 🪙</span>}
-                          {log.heartDelta < 0 && <span className="text-rose-400 font-black">{log.heartDelta} ❤️</span>}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 text-xs font-extrabold">
+                          {log.xpDelta > 0 && (
+                            <span className="text-[#245323]">+{log.xpDelta} XP</span>
+                          )}
+                          {log.coinDelta > 0 && (
+                            <span className="text-[#8A5416]">+{log.coinDelta} Oro</span>
+                          )}
+                          {log.heartDelta < 0 && (
+                            <span className="text-[#8F2D20]">{log.heartDelta} ❤️</span>
+                          )}
                           {log.note && (
-                            <span className="text-slate-400 font-normal italic truncate max-w-xs">
-                              • {log.note}
+                            <span className="text-[#644836] font-normal italic truncate max-w-[210px]">
+                              {log.note}
                             </span>
                           )}
                         </div>
 
-                        {/* Approve / Reject pending */}
                         {!isApproved && onApproveLog && (
                           <div className="flex items-center gap-1.5 shrink-0">
                             {onRejectLog && (
                               <button
+                                type="button"
                                 onClick={() => onRejectLog(log.id)}
-                                className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-rose-300 border border-slate-700 text-[11px] font-bold transition-all cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-[#FAF1DE] hover:bg-[#FBE8E4] text-[#8F2D20] border border-[#D8C39E] text-[11px] font-bold cursor-pointer"
                               >
                                 Rechazar
                               </button>
                             )}
                             <button
+                              type="button"
                               onClick={() => onApproveLog(log.id)}
-                              className="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shadow-md shadow-emerald-500/25 transition-all cursor-pointer flex items-center gap-1"
+                              className="px-3 py-1 rounded-lg btn-rpg-forest text-[11px] font-black inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Check className="w-3 h-3 stroke-[3]" />
-                              <span>Aprobar</span>
+                              <span>Validar y Aprobar</span>
                             </button>
                           </div>
                         )}
@@ -217,113 +241,113 @@ export const MatrixCellModal: React.FC<MatrixCellModalProps> = ({
 
               {!showAddForm && (
                 <button
+                  type="button"
                   onClick={() => setShowAddForm(true)}
-                  className={`w-full py-2 px-3 rounded-xl border border-dashed text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    isDesliz
-                      ? 'bg-rose-950/20 hover:bg-rose-950/40 border-rose-500/30 text-rose-300'
-                      : 'bg-indigo-950/20 hover:bg-indigo-950/40 border-indigo-500/30 text-indigo-300'
-                  }`}
+                  className="w-full py-2 px-3 rounded-xl border border-dashed border-[#B89768] bg-[#FAF1DE] hover:bg-[#EFE1C2] text-[#5C341A] text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>{isDesliz ? 'Registrar otro desliz en esta fecha' : 'Agregar / Acreditar otro registro en esta fecha'}</span>
+                  <span>
+                    {isDesliz ? 'Registrar otro desliz' : 'Acreditar otro registro en esta fecha'}
+                  </span>
                 </button>
               )}
             </div>
           )}
 
-          {/* Action / Retroactive Form */}
+          {/* Formulario de registro retroactivo */}
           {(showAddForm || matchingLogs.length === 0) && (
-            <div className={`p-4 rounded-2xl border space-y-3 ${
-              isDesliz
-                ? 'bg-rose-950/25 border-rose-500/40'
-                : 'bg-indigo-950/30 border-indigo-500/30'
-            }`}>
+            <div
+              className={`p-4 rounded-2xl border space-y-3 ${
+                isDesliz
+                  ? 'bg-[#FDF5F3] border-[#DCA195]'
+                  : 'bg-[#FAF1DE] border-[#D3BE97]'
+              }`}
+            >
               <div className="flex items-center justify-between">
-                <span className={`text-xs font-black uppercase flex items-center gap-1.5 ${
-                  isDesliz ? 'text-rose-300' : 'text-indigo-300'
-                }`}>
-                  {isDesliz ? <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> : <Zap className="w-3.5 h-3.5 text-amber-300" />}
-                  {isDesliz ? 'Registrar Desliz en esta fecha' : 'Acreditar Misión en esta fecha'}
+                <span
+                  className={`text-xs font-black uppercase inline-flex items-center gap-1.5 ${
+                    isDesliz ? 'text-[#8F2D20]' : 'text-[#5C341A]'
+                  }`}
+                >
+                  {isDesliz ? (
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#B94A38]" />
+                  ) : (
+                    <Zap className="w-3.5 h-3.5 text-[#C67C23]" />
+                  )}
+                  {isDesliz ? 'Registrar desliz' : 'Acreditar actividad'}
                 </span>
                 {matchingLogs.length > 0 && (
                   <button
+                    type="button"
                     onClick={() => setShowAddForm(false)}
-                    className="text-xs text-slate-400 hover:text-white"
+                    className="text-xs font-bold text-[#7A5E48] hover:underline cursor-pointer"
                   >
                     Cancelar
                   </button>
                 )}
               </div>
 
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#D8C39E] flex items-center justify-between text-xs">
+                <span className="font-bold text-[#644836]">
+                  {isDesliz ? 'Impacto en escudo:' : 'Premio a entregar:'}
+                </span>
                 {isDesliz ? (
-                  <>
-                    Registra la pérdida de un corazón (<span className="font-bold text-rose-400">-1 ❤️</span>) para el día <span className="font-bold text-amber-300">{dayLabel}</span> si el niño no cumplió la regla o tuvo un desliz.
-                  </>
+                  <span className="font-black text-[#8F2D20]">-1 ❤️</span>
                 ) : (
-                  <>
-                    ¿Se te olvidó registrar o validar esta actividad el <span className="font-bold text-amber-300">{dayLabel}</span>? Puedes acreditarla retroactivamente con sus recompensas.
-                  </>
-                )}
-              </p>
-
-              {!isDesliz ? (
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400">Recompensa a entregar:</span>
-                  <div className="flex items-center gap-3 text-xs font-black">
-                    <span className="text-emerald-300">+{habit.xpValue} XP</span>
-                    <span className="text-amber-300">+{habit.coinValue} 🪙</span>
+                  <div className="flex items-center gap-2 font-black">
+                    <span className="text-[#245323]">+{habit.xpValue} XP</span>
+                    {habit.coinValue > 0 && (
+                      <span className="text-[#8A5416]">+{habit.coinValue} Oro</span>
+                    )}
                   </div>
-                </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 flex items-center justify-between">
-                  <span className="text-xs font-bold text-rose-300">Penalización de escudo:</span>
-                  <span className="text-xs font-black text-rose-400 flex items-center gap-1">
-                    <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" /> -1 Corazón
-                  </span>
-                </div>
-              )}
+                )}
+              </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-400 block mb-1">
-                  Nota o comentario (opcional):
+                <label className="text-[11px] font-bold text-[#5C341A] block mb-1">
+                  Nota (opcional)
                 </label>
                 <input
                   type="text"
                   value={modalNote}
                   onChange={(e) => setModalNote(e.target.value)}
-                  placeholder={isDesliz ? 'Ej. Dejó la mochila tirada toda la tarde...' : 'Ej. Se me olvidó darle los créditos el lunes...'}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  placeholder="Comentario breve..."
+                  className="w-full px-3 py-2 rounded-xl bg-[#FDF8EC] border border-[#C8AE82] text-xs text-[#362216] focus:outline-none focus:border-[#7A4B2A]"
                 />
               </div>
 
               <button
+                type="button"
                 disabled={isSubmitting}
                 onClick={handleAction}
-                className={`w-full py-2.5 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer disabled:opacity-50 ${
+                className={`w-full py-2.5 px-4 rounded-xl font-black text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                   isDesliz
-                    ? 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-rose-600/30'
-                    : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-emerald-500/25'
+                    ? 'bg-[#B94A38] hover:bg-[#A03B2B] text-[#FFFBF2] border border-[#7D2216]'
+                    : 'btn-rpg-forest'
                 }`}
               >
-                {isDesliz ? <AlertTriangle className="w-4 h-4" /> : <Zap className="w-4 h-4 fill-slate-950" />}
+                {isDesliz ? (
+                  <AlertTriangle className="w-4 h-4" />
+                ) : (
+                  <Check className="w-4 h-4 stroke-[3]" />
+                )}
                 <span>
-                  {isSubmitting 
-                    ? 'Guardando...' 
-                    : isDesliz 
-                    ? `Registrar Desliz en ${dayLabel} (-1 ❤️)` 
-                    : `Acreditar Misión en ${dayLabel}`}
+                  {isSubmitting
+                    ? 'Guardando...'
+                    : isDesliz
+                    ? `Registrar desliz (${dayLabel})`
+                    : `Acreditar en ${dayLabel}`}
                 </span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="flex justify-end pt-2 border-t border-slate-700/60">
+        <div className="flex justify-end pt-2 border-t border-[#D8C39E]">
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-[#EFE4CE] hover:bg-[#E2D1B3] text-[#5C341A] text-xs font-black cursor-pointer"
           >
             Cerrar
           </button>

@@ -1,11 +1,15 @@
-const CACHE_NAME = 'heroquest-kids-v1';
+const CACHE_NAME = 'heroquest-kids-v21';
 const STATIC_ASSETS = [
   '/',
   '/padres',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/icons/apple-touch-icon.png',
-  '/cosmic-universe-bg.jpg',
+  '/art/world-map-bg.jpg',
+  '/art/world-map-2-bg.jpg',
+  '/art/boss-golem.jpg',
+  '/art/wood-header-tex.jpg',
+  '/art/parchment-bg.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -61,10 +65,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Vite bundles & icons: Stale-while-revalidate
+  // Static Vite bundles, art & icons: Stale-while-revalidate
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/art/') ||
     /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(url.pathname)
   ) {
     event.respondWith(

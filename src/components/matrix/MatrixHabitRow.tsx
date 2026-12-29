@@ -1,8 +1,8 @@
-'use client';
-
 import React from 'react';
 import { ChildHero, HabitRule, TransactionLog } from '../../types';
-import { Check, Clock, AlertTriangle, Heart } from 'lucide-react';
+import { getHeroPortraitIllustration } from '../../data/heroEvolutionData';
+import { getCategoryLabel } from '../../utils/categoryLabels';
+import { Check, Clock, AlertTriangle } from 'lucide-react';
 
 interface DateColumnInfo {
   dateObj: Date;
@@ -20,6 +20,7 @@ interface MatrixHabitRowProps {
   dateColumns: DateColumnInfo[];
   logs: TransactionLog[];
   statusFilter: 'all' | 'approved' | 'pending' | 'slip' | 'empty';
+  showExtraKpis?: boolean;
   onCellClick: (hero: ChildHero, habit: HabitRule, dateStr: string, dayLabel: string) => void;
 }
 
@@ -41,11 +42,11 @@ export const MatrixHabitRow: React.FC<MatrixHabitRowProps> = ({
   dateColumns,
   logs,
   statusFilter,
+  showExtraKpis = false,
   onCellClick,
 }) => {
   const isDesliz = habit.type === 'slip';
-  const heroArchetypeIcon =
-    hero.archetype === 'knight' ? '🛡️' : hero.archetype === 'monster' ? '🐉' : hero.archetype === 'wizard' ? '🧙' : '⚡';
+  const portraitSrc = getHeroPortraitIllustration(hero);
 
   let habitApprovedTotal = 0;
   let habitPendingTotal = 0;
@@ -61,8 +62,12 @@ export const MatrixHabitRow: React.FC<MatrixHabitRowProps> = ({
         (getLogDateStr(l.timestamp) === col.dateStr || l.timestamp.startsWith(col.dateStr))
     );
 
-    const slipLogs = matchingLogs.filter((l) => l.actionType === 'slip_heart_loss' || l.heartDelta < 0);
-    const regularLogs = matchingLogs.filter((l) => l.actionType !== 'slip_heart_loss' && l.heartDelta >= 0);
+    const slipLogs = matchingLogs.filter(
+      (l) => l.actionType === 'slip_heart_loss' || l.heartDelta < 0
+    );
+    const regularLogs = matchingLogs.filter(
+      (l) => l.actionType !== 'slip_heart_loss' && l.heartDelta >= 0
+    );
     const approvedLogs = regularLogs.filter((l) => l.parentApproved !== false);
     const pendingLogs = regularLogs.filter((l) => l.parentApproved === false);
 
@@ -76,26 +81,17 @@ export const MatrixHabitRow: React.FC<MatrixHabitRowProps> = ({
       habitXpTotal += approvedLogs.reduce((acc, l) => acc + (l.xpDelta || 0), 0);
       habitCoinsTotal += approvedLogs.reduce((acc, l) => acc + (l.coinDelta || 0), 0);
     }
-    if (isPending) {
-      habitPendingTotal += pendingLogs.length;
-    }
-    if (isSlip) {
-      habitSlipTotal += slipLogs.length;
-    }
+    if (isPending) habitPendingTotal += pendingLogs.length;
+    if (isSlip) habitSlipTotal += slipLogs.length;
 
-    return {
-      col,
-      isApproved,
-      isPending,
-      isSlip,
-      count,
-    };
+    return { col, isApproved, isPending, isSlip, count };
   });
 
   const targetExpected = habit.targetPerDay * dateColumns.length;
-  const complianceRate = isDesliz ? 0 : Math.min(100, Math.round((habitApprovedTotal / (targetExpected || 1)) * 100));
+  const complianceRate = isDesliz
+    ? 0
+    : Math.min(100, Math.round((habitApprovedTotal / (targetExpected || 1)) * 100));
 
-  // Status Filter Check
   if (statusFilter === 'approved' && habitApprovedTotal === 0) return null;
   if (statusFilter === 'pending' && habitPendingTotal === 0) return null;
   if (statusFilter === 'slip' && habitSlipTotal === 0) return null;
@@ -105,145 +101,159 @@ export const MatrixHabitRow: React.FC<MatrixHabitRowProps> = ({
     <tr
       className={`transition-colors group ${
         isDesliz
-          ? 'bg-rose-950/15 hover:bg-rose-950/30 border-l-4 border-l-rose-500'
-          : 'hover:bg-slate-900/60 border-l-4 border-l-emerald-500/80'
+          ? 'bg-[#FDF5F3] hover:bg-[#FBE8E4]/75 border-l-4 border-l-[#B94A38]'
+          : 'bg-[#FDF8EC] hover:bg-[#F6ECDA] border-l-4 border-l-[#3E773B]'
       }`}
     >
-      {/* Sticky Col 1: Hero */}
-      <td className="py-2.5 px-4 sticky left-0 z-20 bg-slate-950 group-hover:bg-slate-900/90 backdrop-blur-md border-r border-slate-800">
+      {/* Columna fija 1: Héroe */}
+      <td
+        className={`py-2.5 px-3.5 sticky left-0 z-20 border-r border-[#E6D5B8] ${
+          isDesliz
+            ? 'bg-[#FDF5F3] group-hover:bg-[#FBE8E4]'
+            : 'bg-[#FDF8EC] group-hover:bg-[#F6ECDA]'
+        }`}
+      >
         <div className="flex items-center gap-2">
-          <span className="text-base shrink-0">{heroArchetypeIcon}</span>
+          <img
+            src={portraitSrc}
+            alt={hero.name}
+            className="w-7 h-7 rounded-full object-cover border border-[#8C5A2B] bg-[#FAF1DE] shrink-0"
+          />
           <div className="min-w-0">
-            <span className="font-black text-white block truncate">{hero.name}</span>
-            <span className="text-[10px] text-slate-400 font-bold block">
-              Niv. {hero.level}
-            </span>
+            <span className="font-black text-[#362216] block truncate">{hero.name}</span>
+            <span className="text-[10px] text-[#7A5E48] font-bold block">Nv. {hero.level}</span>
           </div>
         </div>
       </td>
 
-      {/* Sticky Col 2: Habit / Activity with Distinct Type Badge & Colors */}
-      <td className="py-2.5 px-4 sticky left-[140px] z-20 bg-slate-950 group-hover:bg-slate-900/90 backdrop-blur-md border-r border-slate-800">
+      {/* Columna fija 2: Misión / Hábito */}
+      <td
+        className={`py-2.5 px-3.5 sticky left-[132px] z-20 border-r border-[#E6D5B8] ${
+          isDesliz
+            ? 'bg-[#FDF5F3] group-hover:bg-[#FBE8E4]'
+            : 'bg-[#FDF8EC] group-hover:bg-[#F6ECDA]'
+        }`}
+      >
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span
-              className={`font-black truncate transition-colors ${
-                isDesliz ? 'text-rose-200 group-hover:text-rose-300' : 'text-slate-100 group-hover:text-amber-300'
-              }`}
-            >
-              {habit.title}
-            </span>
-          </div>
+          <span
+            className={`font-black block truncate ${
+              isDesliz ? 'text-[#7D2216]' : 'text-[#2F1E14]'
+            }`}
+          >
+            {habit.title}
+          </span>
 
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-            {/* TYPE BADGE */}
             {isDesliz ? (
-              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-rose-500/25 text-rose-300 border border-rose-500/50 flex items-center gap-1">
-                <AlertTriangle className="w-2.5 h-2.5" />
-                <span>DESLIZ</span>
+              <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded bg-[#FBE8E4] text-[#8F2D20] border border-[#DCA195]">
+                Desliz · -1 ♥
               </span>
             ) : (
-              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                ⚡ MISIÓN
-              </span>
-            )}
-
-            {/* Category */}
-            <span className="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded-md bg-slate-800 text-slate-400 border border-slate-700">
-              {habit.category}
-            </span>
-
-            {/* XP or Heart Cost */}
-            {isDesliz ? (
-              <span className="text-[10px] text-rose-400 font-black flex items-center gap-0.5">
-                <Heart className="w-2.5 h-2.5 fill-rose-500 text-rose-500" /> -1 ❤️
-              </span>
-            ) : (
-              <span className="text-[10px] text-emerald-400 font-bold">
+              <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded bg-[#E1EFE0] text-[#245323] border border-[#BFD8BC]">
                 +{habit.xpValue} XP
               </span>
             )}
+
+            <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[#EFE4CE] text-[#5C341A] border border-[#D8C39E]">
+              {getCategoryLabel(habit.category)}
+            </span>
           </div>
         </div>
       </td>
 
-      {/* Daily Activity Cells */}
-      {cells.map(({ col, isApproved, isPending, isSlip, count }) => {
-        return (
-          <td
-            key={col.dateStr}
-            onClick={() => onCellClick(hero, habit, col.dateStr, `${col.dayName} ${col.dayNum} ${col.monthName}`)}
-            title="Haz clic para ver detalles, acreditar o editar"
-            className={`py-2 px-1 text-center border-r border-slate-800/80 transition-all cursor-pointer select-none ${
-              col.isToday ? 'bg-indigo-950/20' : ''
-            } hover:bg-indigo-600/25`}
-          >
-            <div className="flex items-center justify-center min-h-[32px]">
-              {isSlip ? (
-                <div
-                  title="Desliz registrado (-1 corazón)"
-                  className="w-7 h-7 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-500/60 text-rose-300 font-black text-xs flex items-center justify-center transition-all hover:scale-110 shadow-sm shadow-rose-500/20"
-                >
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-                </div>
-              ) : isApproved ? (
-                <div
-                  title={`${count} vez${count > 1 ? 'es' : ''} cumplida y aprobada`}
-                  className="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/50 text-emerald-300 font-black text-xs flex items-center justify-center transition-all hover:scale-110 shadow-sm shadow-emerald-500/20"
-                >
-                  {count > 1 ? count : <Check className="w-3.5 h-3.5 text-emerald-300 stroke-[3]" />}
-                </div>
-              ) : isPending ? (
-                <div
-                  title="En revisión por los padres"
-                  className="w-7 h-7 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-500/60 text-amber-300 font-black text-xs flex items-center justify-center transition-all hover:scale-110 animate-pulse shadow-sm shadow-amber-500/20"
-                >
-                  <Clock className="w-3.5 h-3.5 text-amber-300" />
-                </div>
-              ) : (
-                <span className="text-slate-600 text-sm font-bold group-hover:text-slate-400">
-                  -
-                </span>
-              )}
-            </div>
-          </td>
-        );
-      })}
+      {/* Celdas diarias (resaltando Hoy) */}
+      {cells.map(({ col, isApproved, isPending, isSlip, count }) => (
+        <td
+          key={col.dateStr}
+          onClick={() =>
+            onCellClick(hero, habit, col.dateStr, `${col.dayName} ${col.dayNum} ${col.monthName}`)
+          }
+          title="Clic para acreditar, aprobar o corregir"
+          className={`py-2 px-1 text-center border-r border-[#EADBC0] transition-colors cursor-pointer select-none ${
+            col.isToday ? 'bg-[#FDF3D7]/80' : ''
+          } hover:bg-[#F5E4BE]`}
+        >
+          <div className="flex items-center justify-center min-h-[30px]">
+            {isSlip ? (
+              <div
+                title="Desliz registrado (-1 vida)"
+                className="w-7 h-7 rounded-lg bg-[#FBE8E4] border border-[#C96B5C] text-[#8F2D20] font-black text-xs flex items-center justify-center"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 text-[#B94A38]" />
+              </div>
+            ) : isApproved ? (
+              <div
+                title={`${count} vez${count > 1 ? 'es' : ''} aprobada`}
+                className="w-7 h-7 rounded-lg bg-[#DCECD5] border border-[#5C9658] text-[#245323] font-black text-xs flex items-center justify-center"
+              >
+                {count > 1 ? count : <Check className="w-3.5 h-3.5 stroke-[3]" />}
+              </div>
+            ) : isPending ? (
+              <div
+                title="Pendiente de aprobación"
+                className="w-7 h-7 rounded-lg bg-[#FBEAC2] border border-[#C67C23] text-[#8A5112] font-black text-xs flex items-center justify-center"
+              >
+                <Clock className="w-3.5 h-3.5" />
+              </div>
+            ) : (
+              <span className="text-[#C9B38C] text-xs font-bold">·</span>
+            )}
+          </div>
+        </td>
+      ))}
 
-      {/* Right KPI Columns */}
-      <td className="py-2 px-2 text-center border-r border-slate-800 font-black text-emerald-400 bg-emerald-950/15">
-        {isDesliz ? '-' : habitApprovedTotal}
+      {/* KPI principal: Cumplidas */}
+      <td className="py-2 px-2 text-center border-r border-[#E6D5B8] font-black text-[#245323] bg-[#EEF6EC]/60">
+        {isDesliz ? '—' : habitApprovedTotal}
       </td>
 
-      <td className="py-2 px-2 text-center border-r border-slate-800 font-black text-amber-400 bg-amber-950/15">
-        {isDesliz ? '-' : habitPendingTotal > 0 ? habitPendingTotal : '-'}
+      {/* KPIs secundarios (colapsados por defecto) */}
+      <td
+        className={`py-2 px-2 text-center border-r border-[#E6D5B8] font-black text-[#8A5112] bg-[#FDF4DF]/60 ${
+          showExtraKpis ? 'table-cell' : 'hidden'
+        }`}
+      >
+        {isDesliz ? '—' : habitPendingTotal > 0 ? habitPendingTotal : '—'}
       </td>
 
-      <td className="py-2 px-2 text-center border-r border-slate-800 font-black text-rose-400 bg-rose-950/30">
-        {habitSlipTotal > 0 ? `-${habitSlipTotal}` : '-'}
+      <td
+        className={`py-2 px-2 text-center border-r border-[#E6D5B8] font-black text-[#8F2D20] bg-[#FBE8E4]/60 ${
+          showExtraKpis ? 'table-cell' : 'hidden'
+        }`}
+      >
+        {habitSlipTotal > 0 ? `-${habitSlipTotal}` : '—'}
       </td>
 
-      <td className="py-2 px-2 text-center border-r border-slate-800 font-extrabold text-cyan-300">
+      <td
+        className={`py-2 px-2 text-center border-r border-[#E6D5B8] font-extrabold text-[#2F6832] ${
+          showExtraKpis ? 'table-cell' : 'hidden'
+        }`}
+      >
         {isDesliz ? '0' : `+${habitXpTotal}`}
       </td>
 
-      <td className="py-2 px-2 text-center border-r border-slate-800 font-extrabold text-amber-300">
+      <td
+        className={`py-2 px-2 text-center border-r border-[#E6D5B8] font-extrabold text-[#8A5416] ${
+          showExtraKpis ? 'table-cell' : 'hidden'
+        }`}
+      >
         {isDesliz ? '0' : habitCoinsTotal > 0 ? `+${habitCoinsTotal}` : '0'}
       </td>
 
-      <td className="py-2 px-3 text-center font-black">
+      {/* Porcentaje semanal */}
+      <td className="py-2 px-2.5 text-center font-black">
         {isDesliz ? (
-          <span className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-rose-950/30 text-rose-300 border border-rose-900/40">
-            Penalización
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-[#FBE8E4] text-[#8F2D20] border border-[#DCA195]">
+            Desliz
           </span>
         ) : (
           <span
-            className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${
+            className={`px-2 py-0.5 rounded-md text-[10px] font-black border ${
               complianceRate >= 80
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                ? 'bg-[#DCECD5] text-[#245323] border-[#9BC294]'
                 : complianceRate >= 50
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                : 'bg-slate-800 text-slate-400'
+                ? 'bg-[#FBEAC2] text-[#8A5112] border-[#D9A756]'
+                : 'bg-[#EFE4CE] text-[#644836] border-[#D3BE97]'
             }`}
           >
             {complianceRate}%
